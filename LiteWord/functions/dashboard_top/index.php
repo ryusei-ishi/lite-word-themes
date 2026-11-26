@@ -3156,13 +3156,32 @@ function lw_ajax_save_permalink() {
 
     $structure = sanitize_text_field($_POST['permalink_structure']);
 
-    // パーマリンク構造を更新
-    update_option('permalink_structure', $structure);
+    // パーマリンク構造を更新する。update_option だけだと、このリクエストの $wp_rewrite が前の形のまま残り、
+    // 下のフラッシュで前の形のリライトルールが作られて、投稿が 404 になっていた（v2.0.0〜2.7.0）。
+    // WordPress の「設定」→「パーマリンク」と同じく、set_permalink_structure で入れ替えてから作り直す
+    global $wp_rewrite;
+    $wp_rewrite->set_permalink_structure($structure);
 
     // リライトルールをフラッシュ
     flush_rewrite_rules();
 
     wp_send_json_success(array('message' => 'パーマリンク設定を保存しました'));
+}
+
+// 2.7.0 までのこの小窓で保存したサイトは、リライトルールが前の形のまま残り、投稿が 404 のことがある。
+// 更新したあと、管理者が管理画面を開いたときに一度だけ作り直す（.htaccess には触らない）
+add_action('admin_init', 'lw_refresh_permalink_rules_once');
+function lw_refresh_permalink_rules_once() {
+    if (get_option('lw_permalink_rules_refreshed')) {
+        return;
+    }
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+    if (get_option('permalink_structure')) {
+        flush_rewrite_rules(false);
+    }
+    update_option('lw_permalink_rules_refreshed', 1, false);
 }
 
 // ファビコン設定を保存

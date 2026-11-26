@@ -2730,7 +2730,13 @@
 
         save: function() {
             const $btn = $('#lw-permalink-save');
-            const structure = $('input[name="permalink_structure"]:checked').val();
+            const $checked = $('input[name="permalink_structure"]:checked');
+            // どれも選ばれていないまま送ると、値が空になって「基本」で保存されていた（v2.0.0〜2.7.0）
+            if (!$checked.length) {
+                alert('パーマリンクの形を選んでから「保存する」を押してください。');
+                return;
+            }
+            const structure = $checked.val();
 
             $btn.prop('disabled', true).html('<span class="spinner is-active" style="float:none;margin:0;"></span> 保存中...');
 
