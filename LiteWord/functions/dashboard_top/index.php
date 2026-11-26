@@ -2441,6 +2441,12 @@ function lw_ajax_save_color_font() {
     set_theme_mod('color_accent', $color_accent);
     set_theme_mod('font_body', $font_body);
 
+    // 色の CSS 変数はページごとに1時間キャッシュされる。カスタマイザーで保存したときと同じく消す
+    // （消していなかったので、保存しても少し前に見たページは最大1時間前の色のまま出ていた）
+    if (function_exists('lw_clear_theme_mods_cache')) {
+        lw_clear_theme_mods_cache();
+    }
+
     wp_send_json_success(array(
         'message' => '保存しました'
     ));
