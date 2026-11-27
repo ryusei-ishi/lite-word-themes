@@ -2682,8 +2682,9 @@
                         // ボタンを非表示
                         $('#lw-security-activate-btn').hide();
 
-                        // ステップ15を完了にする
-                        const $toggle = $('.lw-step-toggle[data-step="15"]');
+                        // ステップ17（セキュリティプラグインの導入）を完了にする
+                        // （番号が 15 のままで、有効化すると「公開設定」が完了になっていた）
+                        const $toggle = $('.lw-step-toggle[data-step="17"]');
                         if (!$toggle.is(':checked')) {
                             $toggle.prop('checked', true).trigger('change');
                         }
@@ -2847,8 +2848,9 @@
                     if (response.success) {
                         $btn.html('<span class="dashicons dashicons-yes"></span> 保存しました！');
 
-                        // ステップ17を完了にする
-                        const $toggle = $('.lw-step-toggle[data-step="17"]');
+                        // ステップ18（ファビコン設定）を完了にする
+                        // （番号が 17 のままで、保存すると「セキュリティプラグインの導入」が完了になっていた）
+                        const $toggle = $('.lw-step-toggle[data-step="18"]');
                         if (!$toggle.is(':checked')) {
                             $toggle.prop('checked', true).trigger('change');
                         }
