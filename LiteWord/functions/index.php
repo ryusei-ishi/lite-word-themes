@@ -4,6 +4,10 @@ function Lw_theme_mod_set($key,$df=""){//カスタマイザー出力用関数
     // カスタマイザープレビュー中はキャッシュをスキップ
     if (is_customize_preview()) {
         $set = get_theme_mod($key);
+        // 保存された値が無くて、はじめの値を使ったときは書き留める（カスタマイザーの欄に映す・customizer/default_values.php）
+        if (!esc_attr($set) && function_exists('lw_customizer_default_values')) {
+            lw_customizer_default_values($key, $df);
+        }
         return esc_attr($set) ? $set : $df;
     }
 

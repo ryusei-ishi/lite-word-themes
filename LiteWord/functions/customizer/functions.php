@@ -9,6 +9,9 @@ function customize_set($items, $set, $sec = "", $wp_customize = "") {
                 $set_in      = $set . '_' . $control[1];
                 $label       = !empty($control[2]) ? $control[2] : "";
                 $description = !empty($control[3]) ? $control[3] : "";
+                // 出し分け（'show_when' => [ 同じ区切りの欄の名前 => 出すときの値の並び ]）。無い欄は今までどおり、いつも出す
+                $active_callback = lw_customize_show_when_callback( $set, isset( $control['show_when'] ) ? $control['show_when'] : null );
+                $callback_args   = $active_callback ? [ 'active_callback' => $active_callback ] : [];
 
                 // ----------------------------------------
                 // 共通の Setting を追加（必要なら sanitize_callback を入れる）
@@ -64,7 +67,8 @@ function customize_set($items, $set, $sec = "", $wp_customize = "") {
                             $description,
                             $control_type,
                             $choices,
-                            $input_attrs
+                            $input_attrs,
+                            $active_callback
                         );
                         break;
 
@@ -79,7 +83,7 @@ function customize_set($items, $set, $sec = "", $wp_customize = "") {
                                     'settings'    => $set_in,
                                     'label'       => $label,
                                     'description' => $description,
-                                ]
+                                ] + $callback_args
                             )
                         );
                         break;
@@ -95,7 +99,7 @@ function customize_set($items, $set, $sec = "", $wp_customize = "") {
                                     'settings'    => $set_in,
                                     'label'       => $label,
                                     'description' => $description,
-                                ]
+                                ] + $callback_args
                             )
                         );
                         break;
@@ -122,7 +126,7 @@ function customize_set($items, $set, $sec = "", $wp_customize = "") {
 }
 
 
-function add_custom_control($wp_customize, $set_in, $sec, $label, $description, $type, $choices = [], $input_attrs = []) {
+function add_custom_control($wp_customize, $set_in, $sec, $label, $description, $type, $choices = [], $input_attrs = [], $active_callback = null) {
     $control_settings = [
         'section' => $sec,
         'settings' => $set_in,
@@ -130,6 +134,11 @@ function add_custom_control($wp_customize, $set_in, $sec, $label, $description, 
         'description' => $description,
         'type' => $type,
     ];
+
+    // 出し分け（customize_set() の 'show_when'）があるときだけ付ける
+    if (is_callable($active_callback)) {
+        $control_settings['active_callback'] = $active_callback;
+    }
 
     // choicesが必要なタイプの場合のみ追加
     if (!empty($choices)) {
@@ -142,6 +151,30 @@ function add_custom_control($wp_customize, $set_in, $sec, $label, $description, 
     }
 
     $wp_customize->add_control(new WP_Customize_Control($wp_customize, $set_in, $control_settings));
+}
+
+// customize_set() の欄に付ける出し分け（2026-11-27・決定#3899）。
+// $show_when は [ 同じ区切りの欄の名前 => 出すときの値の並び ]。今の値（保存された値か、見本が使ったはじめの値。
+// lw_customizer_effective_value()・customizer/default_values.php）が並びに無いときは出さない。今の値が分からないときは出す（前と同じ）
+function lw_customize_show_when_callback($set, $show_when) {
+    if (empty($show_when) || !is_array($show_when)) {
+        return null;
+    }
+    return function () use ($set, $show_when) {
+        if (!function_exists('lw_customizer_effective_value')) {
+            return true;
+        }
+        foreach ($show_when as $suffix => $allowed) {
+            $value = lw_customizer_effective_value($set . '_' . $suffix);
+            if ($value === null) {
+                continue;
+            }
+            if (!in_array($value, (array) $allowed, true)) {
+                return false;
+            }
+        }
+        return true;
+    };
 }
 //最大幅
 function ctm_max_width_arr() {
@@ -1338,23 +1371,27 @@ if(is_customize_preview()){
         $logo_switch_note = $location === "footer"
             ? 'ロゴ画像は、フッターの面の色の上に出ます。見えにくいときは「テキスト」にするか、下の「画像表示の場合」でフッター用の画像を選びます。'
             : '';
+        // 「表示切替」で選ばれているほうの欄だけを出す（2026-11-27・決定#3899）。前は、ロゴが画像のサイトでも
+        // 「テキスト表示の場合」の欄が先に並び、同じ形のつまみを動かしてもロゴが変わらなかった（step6 の指摘 11）
+        $when_text = ['show_when' => ['logo_switch' => ['logo_text']]];
+        $when_img  = ['show_when' => ['logo_switch' => ['logo_img']]];
         $logo_item = [
             ['radio', 'logo_switch','', '<h2 class="ctm_ttl_ptn_1">ロゴ部分</h2><h3 class="ctm_ttl_ptn_2">表示切替</h3>'.$logo_switch_note , [
                 'logo_img' => 'ロゴ画像',
                 'logo_text' => 'テキスト',
                 'none' => '非表示'
             ]],
-            ['text', 'logo_text', '', '<h3 class="ctm_ttl_ptn_2" style="margin-top:-12px;">テキスト表示の場合</h3>テキストを入力'],
-            ['color', 'logo_text_color', ''],
-            ['select', 'logo_text_font', '', 'フォントの指定' , ctm_font_family_arr()],
-            ['select', 'font_weight', '', 'フォントの太さ' , ctm_font_weight_arr()],
-            ['range', 'logo_text_size_pc', '', '文字サイズ（パソコンの時）'],
-            ['range', 'logo_text_size_tb', '', '文字サイズ（タブレットの時）'],
-            ['range', 'logo_text_size_sp', '', '文字サイズ（スマホの時）'],
-            ['img', 'logo_img',  '','<h3 class="ctm_ttl_ptn_2">画像表示の場合</h3>画像を選択'],
-            ['range', 'logo_img_size_pc', '', '画像サイズ（パソコンの時）'],
-            ['range', 'logo_img_size_tb', '', '画像サイズ（タブレットの時）'],
-            ['range', 'logo_img_size_sp', '', '画像サイズ（スマホの時）'],
+            ['text', 'logo_text', '', '<h3 class="ctm_ttl_ptn_2" style="margin-top:-12px;">テキスト表示の場合</h3>テキストを入力'] + $when_text,
+            ['color', 'logo_text_color', ''] + $when_text,
+            ['select', 'logo_text_font', '', 'フォントの指定' , ctm_font_family_arr()] + $when_text,
+            ['select', 'font_weight', '', 'フォントの太さ' , ctm_font_weight_arr()] + $when_text,
+            ['range', 'logo_text_size_pc', '', '文字サイズ（パソコンの時）'] + $when_text,
+            ['range', 'logo_text_size_tb', '', '文字サイズ（タブレットの時）'] + $when_text,
+            ['range', 'logo_text_size_sp', '', '文字サイズ（スマホの時）'] + $when_text,
+            ['img', 'logo_img',  '','<h3 class="ctm_ttl_ptn_2">画像表示の場合</h3>画像を選択。空のときは、ステップ2で入れたロゴが出ます'] + $when_img,
+            ['range', 'logo_img_size_pc', '', '画像サイズ（パソコンの時）'] + $when_img,
+            ['range', 'logo_img_size_tb', '', '画像サイズ（タブレットの時）'] + $when_img,
+            ['range', 'logo_img_size_sp', '', '画像サイズ（スマホの時）'] + $when_img,
             ];
         return $logo_item;
     }
@@ -1671,7 +1708,8 @@ if(is_customize_preview()){
     //電話番号
     function ctm_cta_tel_arr(){
         $cta_tel_item = [
-            ['radio', 'cta_tel_switch', '','<h2 class="ctm_ttl_ptn_1">電話CTA</h2>', ctm_switch_array()],
+            // 空の値の名前は、アクションボタンと同じ「はじめの設定のまま」（2026-11-27）
+            ['radio', 'cta_tel_switch', '','<h2 class="ctm_ttl_ptn_1">電話CTA</h2>', ctm_switch_array("はじめの設定のまま")],
             ['text', 'cta_tel_number_text', '', '<h3 class="ctm_ttl_ptn_2">番号</h3>電話番号を半角でハイフンありで入力してください'],
             ['color', 'cta_tel_number_color', '', ''],
             ['select', 'cta_tel_number_font', '', '',ctm_font_family_arr()],
@@ -1783,7 +1821,8 @@ if(is_customize_preview()){
     //アクションボタン 1
     function ctm_cta_btn_1_arr(){
         $cta_btn_item = [
-            ['radio', 'cta_btn_switch', '','<h2 class="ctm_ttl_ptn_1">アクションボタン</h2>', ctm_switch_array()],
+            // 空の値は「テンプレートのはじめの値を使う」（Lw_theme_mod_set()）。前の名前「未選択」では、ボタンが出ているのか分からなかった（2026-11-27）
+            ['radio', 'cta_btn_switch', '','<h2 class="ctm_ttl_ptn_1">アクションボタン</h2>', ctm_switch_array("はじめの設定のまま")],
             ['text', 'cta_btn_text', '', 'テキスト'],
             ['text', 'cta_btn_link', '', 'リンク（URL）'],
             ['color', 'cta_btn_bg_color', '', '背景色'],
