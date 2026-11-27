@@ -270,17 +270,26 @@ function Lw_font_sets(){
         if(empty($font_body_weight_page)){
             $font_page_weight = Lw_theme_mod_set("font_page_weight", "$font_body_weight");
         }
+        // 固定ページ独自の「文字の大きさ」（編集画面の選択肢 12px〜20px）があれば、それを使う。
+        // 2026-11-27 までは読んでも使っておらず、ページで選んでもカスタマイザーの大きさのままだった。
+        // ページのメタの値は CSS にそのまま入るので、選択肢と同じ形（数字＋px）だけを通す
         $font_page_size_pc = Lw_put_text("font_size_pc");
-        if(empty($font_page_size_pc)){
+        if(empty($font_page_size_pc) || !preg_match('/^\d{1,2}px$/', (string) $font_page_size_pc)){
             $font_df_size_pc = Lw_theme_mod_set("font_page_size_pc", $font_df_size_pc);
+        } else {
+            $font_df_size_pc = $font_page_size_pc;
         }
         $font_page_size_tb = Lw_put_text("font_size_tb");
-        if(empty($font_page_size_tb)){
+        if(empty($font_page_size_tb) || !preg_match('/^\d{1,2}px$/', (string) $font_page_size_tb)){
             $font_df_size_tb = Lw_theme_mod_set("font_page_size_tb", $font_df_size_tb);
+        } else {
+            $font_df_size_tb = $font_page_size_tb;
         }
         $font_page_size_sp = Lw_put_text("font_size_sp");
-        if(empty($font_page_size_sp)){
+        if(empty($font_page_size_sp) || !preg_match('/^\d{1,2}px$/', (string) $font_page_size_sp)){
             $font_df_size_sp = Lw_theme_mod_set("font_page_size_sp", $font_df_size_sp);
+        } else {
+            $font_df_size_sp = $font_page_size_sp;
         }
     }
     //single

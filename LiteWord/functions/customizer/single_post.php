@@ -65,7 +65,8 @@ function single_post_custom( $wp_customize ) {
     // コントロール
     $items = [
         [
-            ['radio', 'fv_ptn', '', 'FVパターンの選択', [''=>'パターン１', 'fv_ptn_2' => 'パターン２', 'fv_ptn_short_code' => 'ショートコード']],
+            // パターン３は投稿ごとの設定（custom_post/post.php）では選べるのに、ここでは選べなかった（2026-11-27 に足した）
+            ['radio', 'fv_ptn', '', 'FVパターンの選択', [''=>'パターン１', 'fv_ptn_2' => 'パターン２', 'fv_ptn_3' => 'パターン３', 'fv_ptn_short_code' => 'ショートコード']],
             // ↓「ショートコード」を選んだ時だけ出る入力欄。ラジオの直下に置きたいのでここで登録する。
             //   出し分け（active_callback）とJSは functions/customizer/single/ptn_short_code.php にある
             ['text', 'fv_ptn_short_code_put', '', 'ショートコードを入力してください'],

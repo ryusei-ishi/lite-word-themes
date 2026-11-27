@@ -1782,7 +1782,8 @@ function lw_create_page_from_template() {
         return;
     }
     
-    $title = $template_name . ' - ' . date('Y/m/d H:i');
+    // 題名の時刻は wp_date()（サイトのタイムゾーン）。date() だと世界標準時で、日本では9時間前の時刻になっていた（2026-11-27）
+    $title = $template_name . ' - ' . wp_date('Y/m/d H:i');
     
     global $wpdb;
     
