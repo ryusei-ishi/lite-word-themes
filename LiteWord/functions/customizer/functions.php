@@ -1895,6 +1895,22 @@ function Lw_cta_btn_1_set($item = []) {
     $cta_btn_hover_text_color = Lw_theme_mod_set("{$set_id}_cta_btn_hover_text_color", $df_cta_btn_hover_text_color);
     $cta_btn_hover_bd_color = Lw_theme_mod_set("{$set_id}_cta_btn_hover_bd_color", $df_cta_btn_hover_bd_color);
 
+    // ヘッダーのボタンの値を書き留める（スマホの三本線の中が引き継ぐ・customizer/drawer/cta_from_header.php・決定#3911）
+    if ($location === "header" && function_exists('lw_header_cta_remember')) {
+        lw_header_cta_remember([
+            "ptn" => $ptn,
+            "switch" => $cta_btn_switch,
+            "text" => $cta_btn_text,
+            "link" => $cta_btn_link,
+        ]);
+    }
+    // 三本線の中がヘッダーのボタンを引き継ぐときは、渡された文字と行き先で出す（色と形は三本線のボタンの設定のまま）
+    if (!empty($item["from_header"]) && is_array($item["from_header"])) {
+        $cta_btn_switch = "on";
+        $cta_btn_text = $item["from_header"]["text"];
+        $cta_btn_link = $item["from_header"]["link"];
+    }
+
     // ボタンの表示設定
     if ($cta_btn_switch === "on"): ?>
         <a href="<?= $cta_btn_link ?>" class="cta_btn">

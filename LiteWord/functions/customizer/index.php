@@ -4,6 +4,8 @@ if ( !defined( 'ABSPATH' ) ) exit;
 get_template_part('./functions/customizer/functions');
 //ヘッダー・フッターのパターンの一覧と、選べる人の確かめ（選択肢・設定欄・ウィザードが読む）
 get_template_part('./functions/customizer/pattern_registry');
+//スマホの三本線の中のボタンが、ヘッダーのボタンを引き継ぐ（表側で使う・決定#3911）
+get_template_part('./functions/customizer/drawer/cta_from_header');
 //カスタマイザイーを開いて時のみの処理
 if(is_customize_preview()){
     //カラー

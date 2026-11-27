@@ -69,6 +69,8 @@
                 "df_cta_btn_bg_color" => "var(--color-accent)",
                 "df_cta_btn_text_color" => "#ffffff",
                 "df_cta_btn_border_radius" => "100",
+                // 「はじめの設定のまま」のときは、ヘッダーのボタン（行き先を入れたもの）を引き継ぐ（customizer/drawer/cta_from_header.php・決定#3911）
+                "from_header" => function_exists('lw_drawer_cta_from_header') ? lw_drawer_cta_from_header() : null,
             ])?>
         </nav>
         <?php if (is_active_sidebar('drawer-menu-widget-area')) : ?>
