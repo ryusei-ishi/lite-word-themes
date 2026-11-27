@@ -47,17 +47,27 @@ if ( !defined( 'ABSPATH' ) ) exit;
             <div></div>
         </div>
     </div>
-    <nav class="header_nav" aria-label="メインナビゲーション" itemscope itemtype="http://schema.org/SiteNavigationElement">
-        <?php  Lw_header_menu_put([
+    <?php
+        // メニューの中身を先に作り、項目が1つも無いときは nav の段ごと出さない（2026-11-27）。
+        // メニューも公開中の固定ページも無いサイトで、ロゴの下に何も無い白い段（高さ54px）が出ていた。
+        // （メニューを作っていなくても、公開中の固定ページがあれば WordPress がその題を並べるので、段は出る）
+        ob_start();
+        Lw_header_menu_put([
             "location" => "header",
             "ptn" => "ptn_5",
             "df_menu_current_text_color" => "",
             "df_menu_current_bg_color" => "",
             "df_menu_1st_layer_hover_text_color" => "#555",
             "df_menu_1st_layer_hover_bg_color" => "var(--color-accent)",
-        ]);?>
+        ]);
+        $header_nav_html = ob_get_clean();
+        if ( preg_match( '/<li[\s>]/', $header_nav_html ) ) :
+    ?>
+    <nav class="header_nav" aria-label="メインナビゲーション" itemscope itemtype="http://schema.org/SiteNavigationElement">
+        <?= $header_nav_html ?>
 
     </nav>
+    <?php endif; ?>
     <?php
         $pickup_menu_switch = "off";
         //メニューの項目が設定されているかの判断
