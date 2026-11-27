@@ -1913,7 +1913,7 @@ if(is_customize_preview()){
         }
         for ($i=1; $i <= $set_arr["number_of_items"]; $i++) { 
             $item[] = ['icon_select', 'sns_'.$i.'_icon', '', '<h3 class="ctm_ttl_ptn_2">SNS '.$i.'</h3>アイコンの選択' , ctm_sns_icon_arr()];
-            $item[] = ['text', 'sns_'.$i.'_link', '', 'リンク（URL）'];
+            $item[] = ['text', 'sns_'.$i.'_link', '', 'リンク（URL）。入れると、この印が表示されます'];
         }
         return $item;
     }
@@ -1943,38 +1943,45 @@ function Lw_sns_icon_1_set($set_arr = []) {
         $sns_bg_color = Lw_theme_mod_set("{$set_id}_sns_bg_color", $set_arr["sns_bg_color"]);
         $icon_color_switch = $set_arr["icon_color_switch"];
         $icon_color = Lw_theme_mod_set("{$set_id}_sns_icon_color", $set_arr["icon_color"]);
+        // 行き先（リンク）が入っている印だけを出す（2026-11-27）。
+        // 前は、何も設定していなくても Facebook・LINE・メールの印を、行き先「#」のまま3つ出していた
+        // （押すと、同じページが新しいタブで開く）。3つとも行き先が無ければ、印の段ごと出さない
+        $sns_items = [];
+        for ($i=1; $i <= $number_of_items; $i++) {
+            $sns_icon = Lw_theme_mod_set("{$set_id}_sns_".$i."_icon", "");
+            $sns_link = trim((string) Lw_theme_mod_set("{$set_id}_sns_".$i."_link", ""));
+            if(empty($sns_icon)) {
+                switch ($i) {
+                    case '1':
+                        $sns_icon = "facebook";
+                        break;
+                    case '2':
+                        $sns_icon = "line";
+                        break;
+                    case '3':
+                        $sns_icon = "mail";
+                        break;
+
+                    default:
+                        $sns_icon = "none";
+                        break;
+                }
+            }
+            if($sns_icon === "none") continue;
+            if($sns_link === "" || $sns_link === "#") continue;
+            $sns_items[] = [ "icon" => $sns_icon, "link" => $sns_link ];
+        }
+        if(empty($sns_items)) return;
 ?>
     <nav class="sns_links <?=$set_id?>">
         <ul>
-            <?php
-                for ($i=1; $i <= $number_of_items; $i++) :
-                    $sns_icon = Lw_theme_mod_set("{$set_id}_sns_".$i."_icon", "");
-                    $sns_link = Lw_theme_mod_set("{$set_id}_sns_".$i."_link", "#");
-                    if(empty($sns_icon)) {
-                        switch ($i) {
-                            case '1':
-                                $sns_icon = "facebook";
-                                break;
-                            case '2':
-                                $sns_icon = "line";
-                                break;
-                            case '3':
-                                $sns_icon = "mail";
-                                break;
-                            
-                            default:
-                                $sns_icon = "none";
-                                break;
-                        }
-                    }
-                    if($sns_icon === "none") continue;
-            ?>
+            <?php foreach ($sns_items as $sns_item) : ?>
             <li>
-                <a href="<?=$sns_link?>" <?=new_tab()?>>
-                    <?php get_template_part('assets/image/icon/'.$sns_icon); ?>
+                <a href="<?=$sns_item["link"]?>" <?=new_tab()?>>
+                    <?php get_template_part('assets/image/icon/'.$sns_item["icon"]); ?>
                 </a>
             </li>
-            <?php endfor; ?>
+            <?php endforeach; ?>
         </ul>
     </nav>
     <style>
@@ -2015,7 +2022,7 @@ function Lw_copyright_1_set($set_arr = []) {
         "location" => "footer",
         "ptn" => "ptn_2",
         "copy_switch" => "on",
-        "text" => get_bloginfo('name')." All Right Reserved.",
+        "text" => get_bloginfo('name')." All Rights Reserved.",
         "color_text" => "#fff",
         "background_color" => "",
     ];
