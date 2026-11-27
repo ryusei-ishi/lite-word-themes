@@ -132,6 +132,25 @@ function enqueue_block_editor_assets() {
 add_action( 'enqueue_block_editor_assets', 'enqueue_block_editor_assets' );
 
 /* =================================================
+ * 「@」のあとにユーザーの一覧を出さない（2026-11-27）
+ * メールアドレスの後ろにカーソルが来ると、WordPress 本体の users の補完が文の上に出ていた。中身は assets/js/editor-no-user-mentions.js
+ * ================================================= */
+function lw_enqueue_no_user_mentions() {
+    $path = get_template_directory() . '/assets/js/editor-no-user-mentions.js';
+    if ( ! is_file( $path ) ) {
+        return;
+    }
+    wp_enqueue_script(
+        'lw-editor-no-user-mentions',
+        get_template_directory_uri() . '/assets/js/editor-no-user-mentions.js',
+        [ 'wp-hooks' ],
+        filemtime( $path ),
+        true
+    );
+}
+add_action( 'enqueue_block_editor_assets', 'lw_enqueue_no_user_mentions' );
+
+/* =================================================
  * ブロック自動復旧スクリプト
  * 親フレームからiframe内の復旧ボタンを監視してクリック
  * ================================================= */
