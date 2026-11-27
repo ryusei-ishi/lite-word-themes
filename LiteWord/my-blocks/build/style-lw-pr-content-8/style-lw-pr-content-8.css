@@ -18,7 +18,7 @@
 @media (max-width: 800px) {
   .lw-pr-content-8 {
     display: block;
-    border-radius: var(--content-8-bdr-sp, --content-8-bdr-pc);
+    border-radius: var(--content-8-bdr-sp, var(--content-8-bdr-pc));
   }
 }
 .lw-pr-content-8 + .lw-pr-content-8 {

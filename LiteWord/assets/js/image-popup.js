@@ -5,13 +5,14 @@
 document.addEventListener('DOMContentLoaded', function () {
 
 	/* ポップアップ用のHTMLをbody直下に挿入 */
+	/* 拡大用の img は src を付けずに作る。空の src は、ブラウザによってはページそのものをもう一度取りに行く（2026-11-27） */
 	var overlay = document.createElement('div');
 	overlay.id = 'lw-image-popup';
 	overlay.innerHTML =
 		'<div class="lw-image-popup__overlay"></div>' +
 		'<div class="lw-image-popup__content">' +
 			'<button class="lw-image-popup__close" aria-label="閉じる">&times;</button>' +
-			'<img class="lw-image-popup__img" src="" alt="" />' +
+			'<img class="lw-image-popup__img" alt="" />' +
 		'</div>';
 	document.body.appendChild(overlay);
 
@@ -32,7 +33,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	function closePopup() {
 		popupEl.classList.remove('is-active');
 		document.body.style.overflow = '';
-		popupImg.src = '';
+		popupImg.removeAttribute('src');
 	}
 
 	/* 閉じるイベント */

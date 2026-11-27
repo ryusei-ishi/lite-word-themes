@@ -396,7 +396,7 @@
   min-width: 240px;
   border-radius: 100px;
   background: var(--fv-btn-bg-color, var(--color-main));
-  border: var(--fv-btn-bd-width, 1px) solid var(--fv-btn-bg-color, --color-main);
+  border: var(--fv-btn-bd-width, 1px) solid var(--fv-btn-bg-color, var(--color-main));
   text-decoration: none;
 }
 .lw-pr-fv-14 .fv_inner .cta_wrap a:hover,

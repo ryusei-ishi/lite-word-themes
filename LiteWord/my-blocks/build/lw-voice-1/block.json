@@ -11,7 +11,8 @@
 		"description": "お客様の声カード。h2タイトル+名前+見出し+コメントの繰り返し。レビュー・体験談セクションに",
 		"excludeFromAutoSelect": false,
 		"contentAttributes": ["h2Title", "testimonials"],
-		"imageAttributes": []
+		"imageAttributes": [],
+		"notes": "色の属性は6つで、どれも inline style にそのまま入る（var(--color-main) なども渡せる）。backgroundColor＝ブロック全体の面（初め #eeeeee）／h2TextColor＝見出し・h3TextColor＝カードの見出し・pTextColor＝本文（3つとも初め #000000）／nameBackgroundColor・nameTextColor＝名前の札（初め var(--color-main)・#ffffff）。面を濃い色にするときは、h2・h3・p の文字色も明るい色に変える（初めの黒のままだと読めない）。"
 	},
 	"supports": {
 		"anchor": true

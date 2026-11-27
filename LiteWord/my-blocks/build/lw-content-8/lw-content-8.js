@@ -892,7 +892,7 @@ var alignOptions = [{
           paddingRight: "".concat(liPaddingRight, "px"),
           borderRadius: "".concat(liBorderRadius, "px")
         }
-      }, createElement(titleTag, {
+      }, React.createElement(titleTag, {
         className: "ttl ".concat(titleFontSizeClass),
         'data-lw_font_set': fontLi,
         style: {
@@ -1076,7 +1076,7 @@ var alignOptions = [{
           paddingRight: "".concat(liPaddingRight, "px"),
           borderRadius: "".concat(liBorderRadius, "px")
         }
-      }, createElement(LinkTag, linkProps, /*#__PURE__*/React.createElement(React.Fragment, null, createElement(titleTag, {
+      }, React.createElement(LinkTag, linkProps, /*#__PURE__*/React.createElement(React.Fragment, null, React.createElement(titleTag, {
         className: "ttl ".concat(titleFontSizeClass),
         'data-lw_font_set': fontLi,
         style: {
@@ -1218,7 +1218,7 @@ var alignOptions = [{
             paddingRight: "".concat(liPaddingRight, "px"),
             borderRadius: "".concat(liBorderRadius, "px")
           }
-        }, createElement(LinkTag, linkProps, /*#__PURE__*/React.createElement(React.Fragment, null, createElement(titleTag, {
+        }, React.createElement(LinkTag, linkProps, /*#__PURE__*/React.createElement(React.Fragment, null, React.createElement(titleTag, {
           className: "ttl ".concat(titleFontSizeClass),
           'data-lw_font_set': fontLi,
           style: {

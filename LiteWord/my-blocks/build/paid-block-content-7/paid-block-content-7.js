@@ -792,7 +792,7 @@ var sizeOptions = [{
       return /*#__PURE__*/React.createElement("li", {
         key: i,
         className: "paid-block-content-7__li"
-      }, createElement(Tag, props, /*#__PURE__*/React.createElement(React.Fragment, null, c.image && /*#__PURE__*/React.createElement("div", {
+      }, React.createElement(Tag, props, /*#__PURE__*/React.createElement(React.Fragment, null, c.image && /*#__PURE__*/React.createElement("div", {
         className: "image",
         style: {
           borderRadius: "".concat(imageBorderRadius, "px"),

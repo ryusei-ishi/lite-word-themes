@@ -46,7 +46,7 @@
   .lw-pr-step-8 .lw-step__inner .lw-step__li {
     padding: 1.5em 1em;
     grid-template-columns: 3em calc(100% - 3em);
-    border-radius: var(--step-8-bdr-sp, --step-8-bdr-pc);
+    border-radius: var(--step-8-bdr-sp, var(--step-8-bdr-pc));
   }
 }
 
@@ -83,7 +83,7 @@
 
 @container (max-width:700px) {
   .lw-pr-step-8 .lw-step__inner .lw-step__li .lw-step__li_in {
-    padding-top: var(--step-8-li-in-pt-sp, --step-8-li-in-pt-pc);
+    padding-top: var(--step-8-li-in-pt-sp, var(--step-8-li-in-pt-pc));
     padding-left: 0.6em;
   }
 }

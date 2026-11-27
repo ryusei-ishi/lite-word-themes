@@ -1333,7 +1333,7 @@ function lw_information_bar_put($item = []){
         "df_switch" => "on",
         "df_text" => get_bloginfo('description'),
         "df_text_color" => "#ffffff",
-        "df_bg_color" => "var(-color-main)",
+        "df_bg_color" => "var(--color-main)", // 2026-11-27: var(-color-main) の書き誤りを直した（ブラウザが捨てて CSS ファイルの同じ色が出ていたので、見た目は変わらない）
         "df_text_font" => "",
     ];
     // $item と $defaults をマージし、$item にないキーにはデフォルト値を使用
