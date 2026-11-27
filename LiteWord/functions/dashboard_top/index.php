@@ -675,7 +675,7 @@ function lw_dashboard_sidebar_and_modals() {
                     <span class="lw-step-number">10</span>
                     <div class="lw-step-content">
                         <span class="lw-step-title">ナビゲーションメニュー</span>
-                        <span class="lw-step-desc">ヘッダー・フッターのメニューを設定</span>
+                        <span class="lw-step-desc">ヘッダー・スマホの三本線・フッターのメニューを設定</span>
                     </div>
                     <span class="lw-step-status dashicons dashicons-external"></span>
                 </a>
