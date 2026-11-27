@@ -547,16 +547,18 @@ function lw_dashboard_sidebar_and_modals() {
             <!-- ステップ6: ヘッダー詳細設定 -->
             <?php
             $current_header_ptn = get_theme_mod('header_set_ptn_df', 'ptn_1');
-            $header_detail_url = admin_url('customize.php?autofocus[control]=header_' . $current_header_ptn . '_set_logo_switch');
+            // 設定のいちばん上（「- パターン◯の設定」の題）から開く。前は「ロゴ部分」の途中（autofocus[control]）から開いていた（2026-11-27）
+            $header_detail_url = admin_url('customize.php?autofocus[section]=header_' . $current_header_ptn . '_sec');
             ?>
             <div class="lw-wizard-step-wrapper <?php echo !empty($wizard_data['step_6']['ok']) ? 'completed' : ''; ?>" data-step="6">
-                <a href="<?php echo esc_url($header_detail_url); ?>" target="_blank" class="lw-wizard-step" id="lw-header-detail-step">
+                <?php // 同じタブで開く。カスタマイザーは「×」で来た所（このダッシュボード）へ戻るので、タブが増えない（前は別のタブで開き、閉じるとダッシュボードが2つになった・2026-11-27） ?>
+                <a href="<?php echo esc_url($header_detail_url); ?>" class="lw-wizard-step" id="lw-header-detail-step">
                     <span class="lw-step-number">6</span>
                     <div class="lw-step-content">
                         <span class="lw-step-title">ヘッダー詳細設定</span>
-                        <span class="lw-step-desc">ロゴ・電話番号・ボタンなどの設定</span>
+                        <span class="lw-step-desc">ロゴ・ボタンなどの設定</span>
                     </div>
-                    <span class="lw-step-status dashicons dashicons-external"></span>
+                    <span class="lw-step-status dashicons dashicons-arrow-right-alt2"></span>
                 </a>
                 <div class="lw-step-check">
                     <label class="lw-toggle">
@@ -608,16 +610,17 @@ function lw_dashboard_sidebar_and_modals() {
             <!-- ステップ8: フッター詳細設定 -->
             <?php
             $current_footer_ptn = get_theme_mod('footer_set_ptn_df', 'ptn_1');
-            $footer_detail_url = admin_url('customize.php?autofocus[control]=footer_' . $current_footer_ptn . '_set_widget_switch');
+            // ステップ6と同じく、設定のいちばん上から・同じタブで開く（2026-11-27）
+            $footer_detail_url = admin_url('customize.php?autofocus[section]=footer_' . $current_footer_ptn . '_sec');
             ?>
             <div class="lw-wizard-step-wrapper <?php echo !empty($wizard_data['step_8']['ok']) ? 'completed' : ''; ?>" data-step="8">
-                <a href="<?php echo esc_url($footer_detail_url); ?>" target="_blank" class="lw-wizard-step" id="lw-footer-detail-step">
+                <a href="<?php echo esc_url($footer_detail_url); ?>" class="lw-wizard-step" id="lw-footer-detail-step">
                     <span class="lw-step-number">8</span>
                     <div class="lw-step-content">
                         <span class="lw-step-title">フッター詳細設定</span>
                         <span class="lw-step-desc">ウィジェット・コピーライトなどの設定</span>
                     </div>
-                    <span class="lw-step-status dashicons dashicons-external"></span>
+                    <span class="lw-step-status dashicons dashicons-arrow-right-alt2"></span>
                 </a>
                 <div class="lw-step-check">
                     <label class="lw-toggle">
@@ -699,7 +702,7 @@ function lw_dashboard_sidebar_and_modals() {
                     <span class="lw-step-number">11</span>
                     <div class="lw-step-content">
                         <span class="lw-step-title">お問い合わせフォーム</span>
-                        <span class="lw-step-desc">フォームの項目・送信先を設定</span>
+                        <span class="lw-step-desc">フォームの項目・送信先を設定。お問い合わせのページをヘッダーのボタンの行き先にするときは、ステップ6で入れます</span>
                     </div>
                     <span class="lw-step-status dashicons dashicons-external"></span>
                 </a>

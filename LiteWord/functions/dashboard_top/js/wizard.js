@@ -457,7 +457,8 @@
                     if (response.success) {
                         // 詳細設定リンクのURLを更新
                         const selectedPtn = $('input[name="header_ptn"]:checked').val();
-                        const newUrl = lwWizard.adminUrl + 'customize.php?autofocus[control]=header_' + selectedPtn + '_set_logo_switch';
+                        // ステップ6の行き先。設定のいちばん上から開く（index.php の $header_detail_url と同じ形）
+                        const newUrl = lwWizard.adminUrl + 'customize.php?autofocus[section]=header_' + selectedPtn + '_sec';
                         $('#lw-header-detail-step').attr('href', newUrl);
 
                         $btn.text('保存しました!');
@@ -573,7 +574,8 @@
                     if (response.success) {
                         // 詳細設定リンクのURLを更新
                         const selectedPtn = $('input[name="footer_ptn"]:checked').val();
-                        const newUrl = lwWizard.adminUrl + 'customize.php?autofocus[control]=footer_' + selectedPtn + '_set_widget_switch';
+                        // ステップ8の行き先。設定のいちばん上から開く（index.php の $footer_detail_url と同じ形）
+                        const newUrl = lwWizard.adminUrl + 'customize.php?autofocus[section]=footer_' + selectedPtn + '_sec';
                         $('#lw-footer-detail-step').attr('href', newUrl);
 
                         $btn.text('保存しました!');
