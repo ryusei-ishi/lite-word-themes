@@ -165,6 +165,22 @@ function lw_customizer_load_part_pattern_settings( $part ) {
     }
 }
 
+// カスタマイザーの「- パターン◯の設定」（ヘッダー）のいちばん上に、見本の見方の一言を出す（2026-11-27）。
+// 画面の幅が狭いと（見本が 1080px 以下になると）見本はタブレットの形になり、右はしのボタンと
+// 「パソコンの時」のロゴの大きさが見本に出ない。設定は効いているのに、こわれたように見えるため。
+// 各パターンの区切り（header_ptn_N_sec）ができたあと（priority 20）に、説明を足す
+add_action( 'customize_register', 'lw_customizer_header_pattern_section_note', 20 );
+function lw_customizer_header_pattern_section_note( $wp_customize ) {
+    $note = '見本の右はしが三本線のときは、見本がタブレットの形で出ています。パソコンの形で見るには、左下の「コントロールを非表示」を押します。';
+    foreach ( lw_part_numbered_patterns( 'header' ) as $ptn ) {
+        $section = $wp_customize->get_section( "header_{$ptn}_sec" );
+        if ( $section ) {
+            $section->description = esc_html( $note );
+            $section->description_hidden = false;
+        }
+    }
+}
+
 // ヘッダーのメニューのホバーと現在地の書き方。塗り型はパターン2・3だけで、ほかは下線型（新しいパターンは下線型が既定）
 function lw_header_menu_hover_type( $ptn ) {
     return in_array( $ptn, [ 'ptn_2', 'ptn_3' ], true ) ? 'fill' : 'underline';
