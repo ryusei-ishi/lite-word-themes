@@ -1900,6 +1900,10 @@ if(is_customize_preview()){
             "number_of_items" => 3,
             "sns_bg_color_switch" => "on",
             "icon_color_switch" => "on",
+            // フッター（パターン1・2）だけ "on" にする。印が「未選択」の欄にも、はじめの印
+            // （lw_footer_sns_default_icon()）が出る作りのとき。サイド追従の SNS は、印を選んだ欄だけが
+            // 出る（lw_side_follow_sns_render_icons()）ので "off" のまま
+            "default_icon_switch" => "off",
         ];
         $set_arr = array_merge($defaults, $set_arr);
 
@@ -1911,12 +1915,41 @@ if(is_customize_preview()){
         if($set_arr["icon_color_switch"] === "on"){
             $item[] = ['color', 'sns_icon_color', '', 'アイコン色'];
         }
-        for ($i=1; $i <= $set_arr["number_of_items"]; $i++) { 
-            $item[] = ['icon_select', 'sns_'.$i.'_icon', '', '<h3 class="ctm_ttl_ptn_2">SNS '.$i.'</h3>アイコンの選択' , ctm_sns_icon_arr()];
-            $item[] = ['text', 'sns_'.$i.'_link', '', 'リンク（URL）。入れると、この印が表示されます'];
+        for ($i=1; $i <= $set_arr["number_of_items"]; $i++) {
+            $icon_choices = ctm_sns_icon_arr();
+            $link_label = 'リンク（URL）';
+            if($set_arr["default_icon_switch"] === "on"){
+                // 「未選択」のままでも出る印を、欄に書く（2026-11-27）。前は、印を選ばずに行き先だけを入れると
+                // 選んでいない印（SNS 1＝facebook など）が出て、何が出るかが欄から分からなかった
+                $df_icon = lw_footer_sns_default_icon($i);
+                $icon_choices[''] = ($df_icon !== 'none' && isset($icon_choices[$df_icon]))
+                    ? '未選択（'.$icon_choices[$df_icon].' の印）'
+                    : '未選択（印は出ません）';
+                $link_label = 'リンク（URL）。入れると、この印が表示されます';
+            }
+            $item[] = ['icon_select', 'sns_'.$i.'_icon', '', '<h3 class="ctm_ttl_ptn_2">SNS '.$i.'</h3>アイコンの選択' , $icon_choices];
+            $item[] = ['text', 'sns_'.$i.'_link', '', $link_label];
         }
         return $item;
     }
+}
+// フッターの SNS（Lw_sns_icon_1_set()）で、印が「未選択」の欄に出す印。SNS 4 から先は出さない（none）。
+// カスタマイザーの欄（ctm_sns_icon_set_custom_arr() の default_icon_switch）も、ここを見て「未選択（facebook の印）」と書く
+function lw_footer_sns_default_icon($i) {
+    $df_icons = [ 1 => "facebook", 2 => "line", 3 => "mail" ];
+    return $df_icons[(int) $i] ?? "none";
+}
+// SNS の印の行き先を、href にそのまま出せる形にして返す（2026-11-27）。出せない行き先は空文字。
+//  - メールの印に、メールアドレスだけ（info@example.com）を入れたときは mailto: を足す（前は、押しても開かなかった）
+//  - esc_url() を通す（前は、入れた文字をそのまま href に出していた）。esc_url() は、知らない書き出しの
+//    行き先を空にするので、SNS のアプリを開く書き出し（line:// など）は足して通す
+function lw_sns_link_href($icon, $link) {
+    $link = trim((string) $link);
+    if($icon === "mail" && is_email($link)) {
+        $link = "mailto:".$link;
+    }
+    $protocols = array_merge(wp_allowed_protocols(), ["line", "tg", "whatsapp", "fb-messenger", "skype", "viber"]);
+    return esc_url($link, $protocols);
 }
 function Lw_sns_icon_1_set($set_arr = []) {
         // デフォルト値の設定
@@ -1951,33 +1984,24 @@ function Lw_sns_icon_1_set($set_arr = []) {
             $sns_icon = Lw_theme_mod_set("{$set_id}_sns_".$i."_icon", "");
             $sns_link = trim((string) Lw_theme_mod_set("{$set_id}_sns_".$i."_link", ""));
             if(empty($sns_icon)) {
-                switch ($i) {
-                    case '1':
-                        $sns_icon = "facebook";
-                        break;
-                    case '2':
-                        $sns_icon = "line";
-                        break;
-                    case '3':
-                        $sns_icon = "mail";
-                        break;
-
-                    default:
-                        $sns_icon = "none";
-                        break;
-                }
+                // 印が「未選択」の欄は、はじめの印（SNS 1＝facebook・2＝line・3＝mail・4 から先は出さない）
+                $sns_icon = lw_footer_sns_default_icon($i);
             }
             if($sns_icon === "none") continue;
             if($sns_link === "" || $sns_link === "#") continue;
-            $sns_items[] = [ "icon" => $sns_icon, "link" => $sns_link ];
+            // 行き先を href に出せる形にする（メールアドレスだけなら mailto: を足す・esc_url() を通す）。
+            // 出せない行き先（javascript: など）の印は、行き先が無いのと同じなので出さない
+            $sns_href = lw_sns_link_href($sns_icon, $sns_link);
+            if($sns_href === "") continue;
+            $sns_items[] = [ "icon" => $sns_icon, "href" => $sns_href ];
         }
         if(empty($sns_items)) return;
 ?>
     <nav class="sns_links <?=$set_id?>">
         <ul>
-            <?php foreach ($sns_items as $sns_item) : ?>
+            <?php foreach ($sns_items as $sns_item) : // href は lw_sns_link_href() で esc_url() ずみ ?>
             <li>
-                <a href="<?=$sns_item["link"]?>" <?=new_tab()?>>
+                <a href="<?=$sns_item["href"]?>" <?=new_tab()?>>
                     <?php get_template_part('assets/image/icon/'.$sns_item["icon"]); ?>
                 </a>
             </li>

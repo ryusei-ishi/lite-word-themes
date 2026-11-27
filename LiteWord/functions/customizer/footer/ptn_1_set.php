@@ -14,6 +14,7 @@ function footer_ptn_1_set_custom( $wp_customize ) {
     ];
     $items[] = ctm_sns_icon_set_custom_arr([
         "number_of_items" => 4,
+        "default_icon_switch" => "on",
     ]);
     $items[] = ctm_copyright_custom_arr();
     customize_set($items, $set, $sec, $wp_customize);    

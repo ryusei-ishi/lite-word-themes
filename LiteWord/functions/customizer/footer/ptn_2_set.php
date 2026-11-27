@@ -20,6 +20,7 @@ function footer_ptn_2_set_custom( $wp_customize ) {
         "number_of_items" => 4,
         "sns_bg_color_switch" => "off",
         "icon_color_switch" => "off",
+        "default_icon_switch" => "on",
     ]);
     $items[] = ctm_copyright_custom_arr();
     customize_set($items, $set, $sec, $wp_customize);    
