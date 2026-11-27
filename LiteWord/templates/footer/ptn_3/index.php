@@ -57,10 +57,15 @@
 
         </div>
     </div>
+    <?php
+        // 全体の文字色の初めの値は #000（下の <style> と同じ）。
+        // ここだけ #C6C6C6 で読んでいたので、Lw_theme_mod_set() が覚えた #C6C6C6 が <style> にも使われ、
+        // 公開のページでは白い面に薄い灰色の字（比 1.7：1）になっていた（2026-11-27・決定#3940）
+    ?>
     <?php Lw_copyright_1_set([
         "location" => "footer",
         "ptn" => "ptn_3",
-        "color_text" => Lw_theme_mod_set("footer_ptn_3_set_color_text_all", "#C6C6C6"),
+        "color_text" => Lw_theme_mod_set("footer_ptn_3_set_color_text_all", "#000"),
     ])?>
 </footer>
 <style>
@@ -70,7 +75,7 @@
     .footer_ptn_3 .logo a .text,
     .footer_ptn_3 .inner .right .footer_nav > ul li a,
     .footer_ptn_3 .inner .left .text_in,
-    .footer_ptn_3 .inner .left .text_in a
+    .footer_ptn_3 .inner .left .text_in a,
     .footer_ptn_3 .copyright p{
         color: <?=Lw_theme_mod_set("footer_ptn_3_set_color_text_all", "#000")?>;
     }
