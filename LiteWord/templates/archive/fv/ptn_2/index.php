@@ -13,6 +13,15 @@ if (is_front_page()){
 }else{
     $this_page_class = "";
 }
+// 見出しの書体: 本文の書体（font_body）を保存していれば、その書体。保存していなければ明朝（今までの姿）。
+// font_body の値は書体の名前（gothic など）なので、Lw_font_family_switch() で CSS に変える
+// （2026-11-27 まで名前をそのまま font-family に入れていて、保存したサイトでは見出しがブラウザの標準の書体になっていた）。
+// Lw_theme_mod_set() で別の初めの値を付けて読むと、本文の書体の読み（初めの値 gothic・css_js_set/index.php）と
+// 1回めの結果を取り合うので、保存された値をそのまま読む
+$fv_title_font = get_theme_mod("font_body", "");
+$fv_title_font = (is_string($fv_title_font) && $fv_title_font !== "" && function_exists("Lw_font_family_switch"))
+    ? Lw_font_family_switch($fv_title_font)
+    : "var(--font-family-mincho)";
 ?>
 <section id="archive_fv_ptn_2" class="archive_fv_ptn_2 <?=$this_page_class?>" itemscope itemtype="http://schema.org/WebPage">
     <div class="archive_fv_ptn_2_inner">
@@ -42,7 +51,7 @@ if (is_front_page()){
         color: <?=Lw_theme_mod_set("archive_page_layout_fv_df_text_color", "#fff")?>;
     }
     .archive_fv_ptn_2 h1.title{
-        font-family: <?=Lw_theme_mod_set("font_body", "var(--font-family-mincho)")?>;
+        font-family: <?=$fv_title_font?>;
     }
     .archive_fv_ptn_2 .archive_fv_ptn_2_inner .bg_img{
         background-color: <?=Lw_theme_mod_set("archive_page_layout_fv_df_bg_color", "var(--color-main)")?>;
