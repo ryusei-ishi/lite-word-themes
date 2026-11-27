@@ -35,6 +35,14 @@
     position: relative;
 }
 
+/* 左のメニューの固定が外れたとき（画面の高さが低いときや、開いた直後に WordPress が固定を外したとき）、
+   左のメニューが流れに入り、#wpbody・#wpcontent の中の .clear が、本体（admin_footer に出している .lw-dashboard-content）を
+   メニューの下まで押し下げて、右上が空白になっていた（2026-11-27・#8939）。この画面では #wpbody-content を出していないので、要らない */
+#wpbody > .clear,
+#wpcontent > .clear {
+    display: none;
+}
+
 #dashboard-widgets-wrap {
     position: relative;
     z-index: 1;

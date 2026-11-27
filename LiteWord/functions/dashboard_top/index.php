@@ -1293,26 +1293,27 @@ function lw_dashboard_sidebar_and_modals() {
                     </div>
                     <div class="lw-form-group">
                         <label for="lw-date-format">日付形式</label>
+                        <?php // 例は wp_date()（サイトのタイムゾーン・言葉）で出す。date() だと世界標準時で、日本では9時間ずれていた（2026-11-27） ?>
                         <div class="lw-radio-group">
                             <label class="lw-radio-item">
                                 <input type="radio" name="date_format" value="Y年n月j日" checked>
                                 <span class="lw-radio-label">Y年n月j日</span>
-                                <span class="lw-radio-example">例: <?php echo date('Y年n月j日'); ?></span>
+                                <span class="lw-radio-example">例: <?php echo wp_date('Y年n月j日'); ?></span>
                             </label>
                             <label class="lw-radio-item">
                                 <input type="radio" name="date_format" value="Y/m/d">
                                 <span class="lw-radio-label">Y/m/d</span>
-                                <span class="lw-radio-example">例: <?php echo date('Y/m/d'); ?></span>
+                                <span class="lw-radio-example">例: <?php echo wp_date('Y/m/d'); ?></span>
                             </label>
                             <label class="lw-radio-item">
                                 <input type="radio" name="date_format" value="Y-m-d">
                                 <span class="lw-radio-label">Y-m-d</span>
-                                <span class="lw-radio-example">例: <?php echo date('Y-m-d'); ?></span>
+                                <span class="lw-radio-example">例: <?php echo wp_date('Y-m-d'); ?></span>
                             </label>
                             <label class="lw-radio-item">
                                 <input type="radio" name="date_format" value="F j, Y">
                                 <span class="lw-radio-label">F j, Y</span>
-                                <span class="lw-radio-example">例: <?php echo date('F j, Y'); ?></span>
+                                <span class="lw-radio-example">例: <?php echo wp_date('F j, Y'); ?></span>
                             </label>
                         </div>
                     </div>
@@ -1322,12 +1323,12 @@ function lw_dashboard_sidebar_and_modals() {
                             <label class="lw-radio-item">
                                 <input type="radio" name="time_format" value="H:i" checked>
                                 <span class="lw-radio-label">24時間表記</span>
-                                <span class="lw-radio-example">例: <?php echo date('H:i'); ?></span>
+                                <span class="lw-radio-example">例: <?php echo wp_date('H:i'); ?></span>
                             </label>
                             <label class="lw-radio-item">
                                 <input type="radio" name="time_format" value="g:i A">
                                 <span class="lw-radio-label">12時間表記</span>
-                                <span class="lw-radio-example">例: <?php echo date('g:i A'); ?></span>
+                                <span class="lw-radio-example">例: <?php echo wp_date('g:i A'); ?></span>
                             </label>
                         </div>
                     </div>

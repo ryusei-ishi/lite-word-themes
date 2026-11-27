@@ -698,14 +698,22 @@
             const self = this;
 
             // Step2以降すべてのクリックイベント（アクティベートチェック）
-            $('.lw-wizard-step-wrapper:not([data-step="1"]) .lw-wizard-step').on('click', function(e) {
-                if (!lwWizard.isActivated) {
-                    e.preventDefault();
-                    e.stopImmediatePropagation();
-                    Modal.open('lw-activate-confirm-modal');
-                    return false;
+            // 捕まえる段階（capture）で document が先に受けて、アクティベート前ならそこで止める。
+            // 2026-11-27 までは jQuery の on('click') で付けていて、先に付いた各ステップの小窓の処理（ステップ2 の SiteInfoModal など）は
+            // stopImmediatePropagation でも止められず、ステップの小窓と「アクティベートが必要です」が重なって出ていた
+            document.addEventListener('click', function(e) {
+                if (lwWizard.isActivated) {
+                    return;
                 }
-            });
+                const step = e.target.closest ? e.target.closest('.lw-wizard-step-wrapper:not([data-step="1"]) .lw-wizard-step') : null;
+                if (!step) {
+                    return;
+                }
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                Modal.open('lw-activate-confirm-modal');
+            }, true);
 
             // SEO関連ステップ（13 SEO設定・14 各ページSEO設定・16 アクセス解析設定）のクリックイベント
             // （古い番号の 12 が残っていて、SEO 機能が無効のサイトでは、ステップ12「プライバシーポリシー」を押すと
