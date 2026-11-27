@@ -54,15 +54,21 @@
         "background_color" => Lw_theme_mod_set("footer_ptn_4_set_color_bg_all", "var(--color-main)"),
     ])?>
 </footer>
+<?php
+    // 色の初めの値は、上のコピーライトと同じ（面＝メインカラー・字＝白）にそろえる（2026-11-27）。
+    // 前は、ここだけ初めの値が違った（面 #fff・字 #000）。Lw_theme_mod_set() は同じ鍵の2回めに1回めの結果を返すので、
+    // 公開のページはメインカラーの面・白い字で出ていて、控えを使わないカスタマイザーの見本だけが白い面・黒い字になっていた。
+    // 公開中の姿を正にした（Ryuichi 2026-11-27）。公開のページの見た目は変わらない
+?>
 <style>
     .footer_ptn_4{
-        background-color: <?=Lw_theme_mod_set("footer_ptn_4_set_color_bg_all", "#fff")?>;
+        background-color: <?=Lw_theme_mod_set("footer_ptn_4_set_color_bg_all", "var(--color-main)")?>;
     }
     .footer_ptn_4 .logo a .text,
     .footer_ptn_4 .inner .right .footer_nav > ul li a,
     .footer_ptn_4 .inner .left .text_in,
     .footer_ptn_4 .inner .left .text_in a
     .footer_ptn_4 .copyright p{
-        color: <?=Lw_theme_mod_set("footer_ptn_4_set_color_text_all", "#000")?>;
+        color: <?=Lw_theme_mod_set("footer_ptn_4_set_color_text_all", "#fff")?>;
     }
 </style>
