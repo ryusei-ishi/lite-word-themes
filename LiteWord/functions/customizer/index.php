@@ -35,6 +35,8 @@ if(is_customize_preview()){
     // 各パターンの設定欄（ptn_N_set.php）は、そのサイトで選べるものだけ番号の順に読む（pattern_registry.php）
     lw_customizer_load_part_pattern_settings('footer');
     get_template_part("./functions/customizer/footer/ptn_short_code");
+    // フッターの各パターンの設定を開いている間、見本をフッターの所まで送る
+    get_template_part("./functions/customizer/footer/preview_scroll");
     //追従CTA
     get_template_part('./functions/customizer/follow_bottom_cta/follow_bottom_cta_set');
     // 各パターンの設定欄（ptn_N_set.php）は、パターンの表（lw_follow_bottom_cta_patterns・functions.php）の順に読む
