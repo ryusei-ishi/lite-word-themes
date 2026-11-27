@@ -689,16 +689,20 @@
                 }
             });
 
-            // SEO関連ステップ（12, 13, 14, 16）のクリックイベント
-            $('.lw-wizard-step-wrapper[data-step="12"] .lw-wizard-step, .lw-wizard-step-wrapper[data-step="13"] .lw-wizard-step, .lw-wizard-step-wrapper[data-step="14"] .lw-wizard-step, .lw-wizard-step-wrapper[data-step="16"] .lw-wizard-step').on('click', function(e) {
+            // SEO関連ステップ（13 SEO設定・14 各ページSEO設定・16 アクセス解析設定）のクリックイベント
+            // （古い番号の 12 が残っていて、SEO 機能が無効のサイトでは、ステップ12「プライバシーポリシー」を押すと
+            //   「機能が無効になっています」がプライバシーの小窓に重なって出ていた。ステップを増やしたら、ここの番号も直す）
+            $('.lw-wizard-step-wrapper[data-step="13"] .lw-wizard-step, .lw-wizard-step-wrapper[data-step="14"] .lw-wizard-step, .lw-wizard-step-wrapper[data-step="16"] .lw-wizard-step').on('click', function(e) {
                 if (!lwWizard.extensions.seo) {
                     e.preventDefault();
                     self.showConfirm('seo', $(this).attr('href'));
                 }
             });
 
-            // お問い合わせフォームステップ（8, 11）のクリックイベント
-            $('.lw-wizard-step-wrapper[data-step="8"] .lw-wizard-step, .lw-wizard-step-wrapper[data-step="11"] .lw-wizard-step').on('click', function(e) {
+            // お問い合わせフォームステップ（11）のクリックイベント
+            // （古い番号の 8 が残っていて、フォームの機能が無効のサイトでは、ステップ8「フッター詳細設定」を押すと
+            //   「機能が無効になっています」が出て、設定画面が開かなかった）
+            $('.lw-wizard-step-wrapper[data-step="11"] .lw-wizard-step').on('click', function(e) {
                 if (!lwWizard.extensions.mailForm) {
                     e.preventDefault();
                     self.showConfirm('mailForm', $(this).attr('href'));
