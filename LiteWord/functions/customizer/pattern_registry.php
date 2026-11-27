@@ -138,6 +138,20 @@ function lw_part_wizard_pattern_notes( $part ) {
     }, $notes );
 }
 
+// ダッシュボードのステップ8（フッター詳細設定）の説明（2026-11-27）。その設定の画面で決められることを、パターンごとに書く。
+// 前は、どのパターンでも「ウィジェット・コピーライトなどの設定」で、先頭の「ウィジェット」は、その画面だけでは何も出せなかった。
+// 表に無いパターン（ショートコード・非表示）は、前の文のまま。
+// ダッシュボード（functions/dashboard_top/index.php）と、ステップ7で選び直したあとの書き換え（js/wizard.js）が読む
+function lw_footer_wizard_detail_desc( $ptn ) {
+    $descs = [
+        'ptn_1' => 'SNSの印・コピーライトなどの設定',
+        'ptn_2' => 'サイト名の下の文・SNSの印・コピーライトなどの設定',
+        'ptn_3' => 'サイト名の下の文・コピーライト・色などの設定',
+        'ptn_4' => 'サイト名の下の文・コピーライト・色などの設定',
+    ];
+    return $descs[ $ptn ] ?? 'ウィジェット・コピーライトなどの設定';
+}
+
 // 初期設定ウィザードの一覧（選べないものも鍵をつけて並べる）
 function lw_part_wizard_patterns( $part ) {
     $base_url = get_template_directory_uri() . "/assets/image/lw_{$part}_sample/";
@@ -158,6 +172,8 @@ function lw_part_wizard_patterns( $part ) {
             'locked_message' => $premium_locked ? 'プレミアムプランで使えます' : ( $template_locked ? '特定テンプレートの購入が必要です' : '' ),
             // 鍵つきのパターンには一言を出さない（選べないものの説明は要らない）
             'notes' => $is_locked ? [] : ( $notes[ $ptn ] ?? [] ),
+            // フッターだけ: 選んだあと、ステップ8の説明をこの文に書き換える（wizard.js が .text() で入れるので、ここでは esc しない）
+            'detail_desc' => $part === 'footer' ? lw_footer_wizard_detail_desc( $ptn ) : '',
         ];
     }
     return $patterns;

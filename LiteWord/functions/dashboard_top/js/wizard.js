@@ -521,6 +521,8 @@
                     if (response.success) {
                         const data = response.data;
                         FooterModal.customizeUrl = data.customize_url;
+                        // 保存のあと、ステップ8の説明を選んだパターンのものに書き換えるために控える
+                        FooterModal.patterns = data.patterns;
 
                         // パターングリッドを生成
                         const $grid = $('#lw-footer-patterns');
@@ -586,6 +588,11 @@
                         // ステップ8の行き先。設定のいちばん上から開く（index.php の $footer_detail_url と同じ形）
                         const newUrl = lwWizard.adminUrl + 'customize.php?autofocus[section]=footer_' + selectedPtn + '_sec';
                         $('#lw-footer-detail-step').attr('href', newUrl);
+                        // ステップ8の説明も、選んだパターンのものに替える（pattern_registry.php の lw_footer_wizard_detail_desc()）
+                        const savedFooterPtn = (FooterModal.patterns || []).find(function(ptn) { return ptn.value === selectedPtn; });
+                        if (savedFooterPtn && savedFooterPtn.detail_desc) {
+                            $('#lw-footer-detail-step .lw-step-desc').text(savedFooterPtn.detail_desc);
+                        }
 
                         $btn.text('保存しました!');
                         setTimeout(function() {

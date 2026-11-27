@@ -1332,9 +1332,14 @@ function lw_information_bar_put($item = []){
 }
 //logo_custom_arr
 if(is_customize_preview()){
-    function ctm_logo_custom_arr(){
+    // $location が "footer" のときだけ、「表示切替」の下に一言を足す（2026-11-27）。
+    // フッターは面に色が付く（メインカラーなど）ので、ロゴ画像の色が近いと、とけて見えなくなる
+    function ctm_logo_custom_arr($location = "header"){
+        $logo_switch_note = $location === "footer"
+            ? 'ロゴ画像は、フッターの面の色の上に出ます。見えにくいときは「テキスト」にするか、下の「画像表示の場合」でフッター用の画像を選びます。'
+            : '';
         $logo_item = [
-            ['radio', 'logo_switch','', '<h2 class="ctm_ttl_ptn_1">ロゴ部分</h2><h3 class="ctm_ttl_ptn_2">表示切替</h3>' , [
+            ['radio', 'logo_switch','', '<h2 class="ctm_ttl_ptn_1">ロゴ部分</h2><h3 class="ctm_ttl_ptn_2">表示切替</h3>'.$logo_switch_note , [
                 'logo_img' => 'ロゴ画像',
                 'logo_text' => 'テキスト',
                 'none' => '非表示'
@@ -2275,6 +2280,13 @@ if(is_admin()){
 }
 
 if (is_customize_preview()) {
+    // フッターの各パターンの「ウィジェットエリア部分」。スイッチを「表示する」にしても、部品を置いていなければ
+    // 何も出ない（templates/footer/widget.php）ので、どこに置いた部品の話かを一言で知らせる（2026-11-27）
+    function ctm_footer_widget_custom_arr() {
+        $item = [];
+        $item[] = ['radio', 'widget_switch', '', '<h2 class="ctm_ttl_ptn_1" style="margin-top:-18px;">ウィジェットエリア部分</h2>「外観」→「ウィジェット」の「フッター（上・左／中央／右）」に置いた部品を、表示するかどうかです。置いていないときは、何も出ません。', ctm_switch_array_2()];
+        return $item;
+    }
     function ctm_footer_menu_custom_arr() {
         $item = [];
         $item[] = ['select', 'menu_select', '', '<h2 class="ctm_ttl_ptn_1">メニュー部分</h2>メニューセレクト', ctm_menu_arr()];

@@ -8,10 +8,8 @@ function footer_ptn_3_set_custom( $wp_customize ) {
     $set_ttl = ' - パターン３の設定'; // セクションタイトル
     $sec = 'footer_ptn_3_sec'; // セクションID
     $wp_customize->add_section($sec, ['title' => $set_ttl, 'panel' => $panel]);
-    $items[] = [
-        ['radio', 'widget_switch', '', '<h2 class="ctm_ttl_ptn_1" style="margin-top:-18px;">ウィジェットエリア部分</h2>', ctm_switch_array_2()], 
-    ];
-    $items[] =  ctm_logo_custom_arr();  
+    $items[] = ctm_footer_widget_custom_arr();
+    $items[] =  ctm_logo_custom_arr("footer");
     $items[] = [
         ['textarea', 'logo_bottom_text', '', '<h2 class="ctm_ttl_ptn_1">ロゴ下のテキスト</h2>'],
     ];

@@ -618,7 +618,8 @@ function lw_dashboard_sidebar_and_modals() {
                     <span class="lw-step-number">8</span>
                     <div class="lw-step-content">
                         <span class="lw-step-title">フッター詳細設定</span>
-                        <span class="lw-step-desc">ウィジェット・コピーライトなどの設定</span>
+                        <?php // 説明は、選んでいるパターンの設定で決められること（pattern_registry.php の lw_footer_wizard_detail_desc()） ?>
+                        <span class="lw-step-desc"><?php echo esc_html( lw_footer_wizard_detail_desc( $current_footer_ptn ) ); ?></span>
                     </div>
                     <span class="lw-step-status dashicons dashicons-arrow-right-alt2"></span>
                 </a>
