@@ -69,7 +69,7 @@ function lw_mail_form_set_list() {
     elseif (isset($_GET['form_reception_history_list']) && $_GET['form_reception_history_list'] != "" && LW_EXPANSION_BASE) {
          $mail_form_reception_history_switch = Lw_theme_mod_set("lw_extensions_mail_form_reception_history_switch", "off");
         if($mail_form_reception_history_switch !== "on") {
-            echo '<div class="notice notice-error"><p>受信履歴の保存機能が無効になっています。<br>有効にするには、<a href="' . admin_url('customize.php?autofocus[section]=lw_extensions_sec') . '">カスタマイザー</a>から設定してください。</p></div>';
+            echo '<div class="notice notice-error"><p>受信履歴の保存機能が無効になっています。有効にすると、届いたお問い合わせがこの画面にも残ります。<br>有効にするには、<a href="' . admin_url('customize.php?autofocus[section]=lw_extensions_sec') . '">カスタマイザー</a>から設定してください。</p></div>';
             return;
         }
         $form_no = hh($_GET['form_reception_history_list']);

@@ -61,7 +61,7 @@
 					"select_pattern": "email",
 					"required": true,
 					"label_text": "メールアドレス",
-					"supplement_text": "例）sample@gmail.com",
+					"supplement_text": "例）info@example.com",
 					"shortcode": "your_mail"
 				},
 				{

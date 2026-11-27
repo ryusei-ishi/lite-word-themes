@@ -86,7 +86,9 @@ function lw_dashboard_enqueue_assets($hook) {
         'activateUrl' => admin_url('admin.php?page=lw_template_management'),
         'extensions' => array(
             'seo' => get_theme_mod('lw_extensions_seo_functions_switch', 'off') === 'on',
-            'mailForm' => get_theme_mod('lw_extensions_mail_form_switch_all', 'off') === 'on'
+            // テーマ本体（functions/index.php）と同じ読み方・同じはじめの値（on）にする。
+            // 'off' で読んでいたので、設定を保存していないサイトでステップ11を押すと、動いているのに「機能が無効になっています」と出ていた（2026-11-27）
+            'mailForm' => Lw_theme_mod_set('lw_extensions_mail_form_switch_all', 'on') === 'on'
         )
     ));
 

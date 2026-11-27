@@ -4,7 +4,7 @@ $form_set_no = sanitize_text_field($args);
 ?>
 <div class="none_plugin_message"></div>
 <div class="lw_mail_form_wrap reset bg_color">
-    <?=lw_mail_set_header("問合せフォーム $form_set_no 「サンクスメールの設定」")?>
+    <?=lw_mail_set_header("お問い合わせフォーム $form_set_no 「サンクスメールの設定」")?>
     <?=lw_mail_set_tab_menu($form_set_no)?>
     <div class="lw_mail_send_thanks_wrap">
         <ul class="thanks_set_list">
@@ -38,7 +38,7 @@ $form_set_no = sanitize_text_field($args);
                                 例）[your_mail] <br>
                             </p>
                         </dd>
-                        <dt>送信元会社名 or お名前</dt>
+                        <dt>送信元の会社名またはお名前</dt>
                         <dd>
                             <?=Lw_opt_text("form_send_thanks_{$i}_{$form_set_no}_from_name","text","","","",get_bloginfo('name')." 担当者")?>
                             <p>

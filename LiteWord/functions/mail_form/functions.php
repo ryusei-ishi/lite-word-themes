@@ -38,6 +38,21 @@ function lw_enqueue_mail_form_scripts() {
 }
 add_action('wp_enqueue_scripts', 'lw_enqueue_mail_form_scripts');
 
+/**
+ * 設定を保存できたことを覚えておく／読む（「保存しました。」を出すため・2026-11-27）
+ * 入力項目の設定（form_set.php）は、自分の確かめ（nonce）で保存するので、保存できたときにここへ true を渡す。
+ *
+ * @param bool $mark true で「保存できた」と覚える
+ * @return bool 覚えているか
+ */
+function lw_mail_form_saved($mark = false) {
+    static $saved = false;
+    if ($mark) {
+        $saved = true;
+    }
+    return $saved;
+}
+
 //header部分
 function lw_mail_set_header($title = "" , $btn_type = "submit" , $btn_text = "変更内容を保存する" , $btn_link = "" ,$set_no = "1") {
     ?>
@@ -45,7 +60,7 @@ function lw_mail_set_header($title = "" , $btn_type = "submit" , $btn_text = "�
         <h1><?=hh($title)?></h1>
         <?php
         $form_memo = get_option("lw_mail_form_memo_".$set_no, "");
-        
+
         ?>
         <p><?= brSt($form_memo) ?></p>
         <div class="save_btn_wrap">
@@ -54,6 +69,16 @@ function lw_mail_set_header($title = "" , $btn_type = "submit" , $btn_text = "�
             <?php endif;?>
         </div>
     </header>
+    <?php
+    // 保存したときは「保存しました。」を出す（今までは同じ画面が読み直されるだけで、保存できたか分からなかった・2026-11-27）
+    // 入力項目の設定は lw_mail_form_saved()、ほかの設定は保存してよい送信（lw_settings_save_allowed・Lw_opt_text が保存する条件と同じ）のとき
+    // 囲みの .reset が飾りを消すので、形はその場の style で付ける。
+    // WordPress の知らせの class（notice）は付けない（WordPress が別の場所へ動かしたり隠したりするため）
+    // 囲みが2列のグリッド（.lw_mail_form_wrap）なので、見出しと同じく横いっぱいに広げる（grid-column）
+    if ($btn_type == "submit" && (lw_mail_form_saved() || (function_exists('lw_settings_save_allowed') && lw_settings_save_allowed()))):
+    ?>
+        <div class="lw_mail_saved_notice" role="status" style="grid-column:1 / -1;margin:0 0 16px;padding:10px 14px;background:#fff;border:1px solid #c3c4c7;border-left:4px solid #00a32a;"><p style="margin:0;font-size:14px;">保存しました。</p></div>
+    <?php endif; ?>
     <?php if($btn_type == "submit"):?>
         <script>
             document.addEventListener("DOMContentLoaded", function() {

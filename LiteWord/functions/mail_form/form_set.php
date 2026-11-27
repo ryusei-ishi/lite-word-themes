@@ -32,7 +32,7 @@ $default_data = [
 		'required'       => true,
 		'label_text'     => 'メールアドレス',
 		'option'         => "オプションテキスト1\nオプションテキスト2\nオプションテキスト3",
-		'supplement_text'=> '例）sample@gmail.com',
+		'supplement_text'=> '例）info@example.com',
 		'placeholder'    => '',
 		'shortcode'      => 'your_mail',
 	],
@@ -86,6 +86,8 @@ if (
 		echo '<div class="notice notice-error"><p>入力項目の形式が正しくないため保存しませんでした。</p></div>';
 	} else {
 		update_option( "lw_mail_form_set_" . $form_set_no, $form_set_item_arr );
+		// 見出しの下に「保存しました。」を出す（functions.php の lw_mail_set_header）
+		lw_mail_form_saved( true );
 	}
 }
 
@@ -103,7 +105,7 @@ if ( ! is_array( $saved_data ) ) {
 ?>
 <div class="none_plugin_message"></div>
 <div class="lw_mail_form_wrap reset">
-	<?= lw_mail_set_header( "問合せフォーム $form_set_no 「入力項目の設定」","submit" , "変更内容を保存する" , "" ,"1" ); ?>
+	<?= lw_mail_set_header( "お問い合わせフォーム $form_set_no 「入力項目の設定」","submit" , "変更内容を保存する" , "" ,"1" ); ?>
 	<?= lw_mail_set_tab_menu( $form_set_no ); ?>
 	<div class="lw_mail_form_set_wrap bg_color">
 		<form class="mail_form_set" id="lw_mail_form_set" action="" method="post">

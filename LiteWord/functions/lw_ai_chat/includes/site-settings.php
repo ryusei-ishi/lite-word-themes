@@ -150,7 +150,8 @@ function lw_ai_chat_get_site_settings() {
 
     // 拡張機能
     $settings['extensions'] = [
-        'mail_form'        => get_theme_mod('lw_extensions_mail_form_switch_all', 'off'),
+        // テーマ本体（functions/index.php）と同じく、保存していなければ on（はじめから有効として動いている・2026-11-27）
+        'mail_form'        => function_exists('Lw_theme_mod_set') ? Lw_theme_mod_set('lw_extensions_mail_form_switch_all', 'on') : get_theme_mod('lw_extensions_mail_form_switch_all', 'on'),
         'animation'        => get_theme_mod('lw_extensions_animation_switch', 'off'),
         'seo'              => get_theme_mod('lw_extensions_seo_functions_switch', 'off'),
         'comment'          => get_theme_mod('lw_extensions_comment_functions_switch', 'off'),

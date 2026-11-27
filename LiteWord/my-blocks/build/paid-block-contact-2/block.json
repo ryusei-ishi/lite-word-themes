@@ -3,7 +3,7 @@
     "apiVersion": 3,
     "name": "wdl/paid-block-contact-2",
     "version": "1.0.0",
-    "title": "お問合わせフォーム 02",
+    "title": "お問い合わせフォーム 02",
     "category": "lw-contact",
     "icon": "email",
     "aiHint": {

@@ -140,6 +140,31 @@ function lw_mail_form_attachment_inventory( $max = 5000 ) {
 }
 
 /**
+ * 画像アップロードの項目（select_pattern = image）を使っているフォームがあるか（読むだけ）。
+ * フォームは無料で10・プレミアムで40まで。プレミアムをやめたサイトの11番から先も数える。
+ *
+ * @return bool
+ */
+function lw_mail_form_has_image_field() {
+	for ( $i = 1; $i <= 40; $i++ ) {
+		$data = get_option( 'lw_mail_form_set_' . $i, false );
+		if ( ! $data ) {
+			continue;
+		}
+		$items = is_string( $data ) ? json_decode( $data, true ) : $data;
+		if ( ! is_array( $items ) ) {
+			continue;
+		}
+		foreach ( $items as $item ) {
+			if ( is_array( $item ) && ( $item['select_pattern'] ?? '' ) === 'image' ) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+/**
  * 棚卸しの結果を管理画面用のHTMLにする。
  *
  * @return string
@@ -153,6 +178,11 @@ function lw_mail_form_attachment_inventory_html() {
 	$inv = lw_mail_form_attachment_inventory();
 
 	if ( ! $inv['dir_exists'] ) {
+		// 画像アップロードの項目を使っているフォームが無ければ、何も出さない
+		// （使っていない人には、何かを作り忘れたように見えるため・2026-11-27）
+		if ( ! lw_mail_form_has_image_field() ) {
+			return '';
+		}
 		return '<div class="lw_mail_attach_inventory"><p>添付ファイルの保存先はまだ作られていません（添付付きの問い合わせを受け取ると作られます）。</p></div>';
 	}
 

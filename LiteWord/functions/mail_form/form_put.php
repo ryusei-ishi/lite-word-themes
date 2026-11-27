@@ -38,7 +38,7 @@ function lw_mail_form_select_shortcode( $atts ) {
 				'required'        => true,
 				'label_text'      => 'メールアドレス',
 				'option'          => "オプションテキスト1\nオプションテキスト2\nオプションテキスト3",
-				'supplement_text' => '例）sample@gmail.com',
+				'supplement_text' => '例）info@example.com',
 				'placeholder'     => '',
 				'shortcode'       => 'your_mail',
 			],

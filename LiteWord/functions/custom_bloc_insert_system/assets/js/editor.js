@@ -54,6 +54,44 @@
         });
     }
 
+    /**
+     * 見本の HTML の中の [lw_mail_form_select …] を、フォームの形の見本に差し替える（2026-11-27）
+     * ショートコードは表のページでしかフォームにならないので、そのままだと見本に文字だけが出て、壊れたように見えた。
+     * 部品の名前は本物のフォーム（functions/mail_form/form_put.php）と同じにして、ブロックの色の設定がそのまま付くようにする。
+     * 形だけをその場の style で付け、色は付けない。見本の絵だけで使い、挿入するブロックの中身は変えない。
+     */
+    function lwMailFormPreviewHtml(html) {
+        if (!html || html.indexOf('[lw_mail_form_select') === -1) {
+            return html;
+        }
+        function field(label, required, tag) {
+            return '<div class="form_group" style="margin-bottom:16px;">' +
+                '<div class="label_in" style="margin-bottom:6px;">' +
+                    '<label style="display:flex;align-items:center;gap:8px;font-weight:bold;">' +
+                        '<span class="text">' + label + '</span>' +
+                        '<span class="required ' + (required ? 'is-required' : 'is-optional') + '" style="display:inline-block;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:normal;">' +
+                            (required ? '必須' : '任意') +
+                        '</span>' +
+                    '</label>' +
+                '</div>' +
+                '<div class="form_in">' +
+                    (tag === 'textarea'
+                        ? '<textarea readonly tabindex="-1" style="display:block;width:100%;height:96px;box-sizing:border-box;border:1px solid #ddd;border-radius:4px;resize:none;"></textarea>'
+                        : '<input type="text" readonly tabindex="-1" style="display:block;width:100%;height:40px;box-sizing:border-box;border:1px solid #ddd;border-radius:4px;">') +
+                '</div>' +
+            '</div>';
+        }
+        var form = '<div class="lw_mail_form" style="text-align:left;">' +
+            field('お名前', true, 'input') +
+            field('メールアドレス', true, 'input') +
+            field('お問合せ内容', false, 'textarea') +
+            '<div class="submit_wrap" style="text-align:center;">' +
+                '<button type="button" tabindex="-1" style="padding:12px 48px;border:0;border-radius:4px;font-size:15px;"><span class="text">送信する</span></button>' +
+            '</div>' +
+        '</div>';
+        return html.replace(/\[lw_mail_form_select[^\]]*\]/g, form);
+    }
+
     // プレビューモード定数
     var PREVIEW_MODE_PC = 'pc';
     var PREVIEW_MODE_SP = 'sp';
@@ -329,7 +367,7 @@
             if (blockType) {
                 try {
                     var tempBlock = createBlock(block.name, defaultAttrs);
-                    generatedHtml = getSaveContent(blockType, tempBlock.attributes);
+                    generatedHtml = lwMailFormPreviewHtml(getSaveContent(blockType, tempBlock.attributes));
                 } catch (err) {
                     // エラーは静かに処理
                 }
@@ -779,7 +817,7 @@
             if (blockType) {
                 try {
                     var tempBlock = createBlock(block.name, defaultAttrs);
-                    generatedHtml = getSaveContent(blockType, tempBlock.attributes);
+                    generatedHtml = lwMailFormPreviewHtml(getSaveContent(blockType, tempBlock.attributes));
                 } catch (err) {
                     // エラーは静かに処理
                 }
@@ -1089,8 +1127,8 @@
                     }).join('');
                 }
 
-                // getSaveContentでブロックのHTMLを生成
-                var html = getSaveContent(blockType, block.attributes, block.innerBlocks);
+                // getSaveContentでブロックのHTMLを生成（お問い合わせフォームのショートコードは、フォームの形の見本に差し替える）
+                var html = lwMailFormPreviewHtml(getSaveContent(blockType, block.attributes, block.innerBlocks));
 
                 // InnerBlocks.Contentが出力するWordPressブロックコメントを純粋なinnerHtmlで置換
                 if (innerHtml) {

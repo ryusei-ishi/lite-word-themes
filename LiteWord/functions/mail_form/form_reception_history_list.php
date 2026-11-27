@@ -150,7 +150,7 @@ $csv_download_url = wp_nonce_url(
 </style>
 
 <div class="lw_mail_form_wrap reset bg_color">
-	<?= lw_mail_set_header( "問合せフォーム {$form_set_no} 「受信履歴」", "null" ); ?>
+	<?= lw_mail_set_header( "お問い合わせフォーム {$form_set_no} 「受信履歴」", "null" ); ?>
 	<?= lw_mail_set_tab_menu( $form_set_no ); ?>
 
 	<div class="mail_history_wrap">

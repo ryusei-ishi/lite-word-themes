@@ -29,7 +29,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 <div class="none_plugin_message"></div>
 <div class="lw_mail_form_set_wrap reset">
 <?php // 動画マニュアルはクロラボへ移設済み。manual_page= の直リンク先はもう無いので付けない（案内ページへ送る） ?>
-<?=lw_mail_set_header("LiteWord専用 問合せフォームの制作", "link" , "解説動画" , admin_url()."admin.php?page=lw-manual-viewer" ,"")?>
+<?=lw_mail_set_header("LiteWord専用 お問い合わせフォームの制作", "link" , "解説動画" , admin_url()."admin.php?page=lw-manual-viewer" ,"")?>
+    <?php // フォームをページに出すやり方（ここで設定しただけでは、サイトのどこにもフォームは出ない・2026-11-27 決定#3931） ?>
+    <p class="lw_mail_form_list_guide" style="margin:0 0 16px;font-size:14px;line-height:1.7;">フォームをページに出すには、そのページの編集画面で「Lwブロックを挿入」→「お問い合わせ・フォーム」から置きます。はじめて作るときは、フォーム 1 を使います。</p>
     <ul class="lw_mail_form_list">
         <?php 
             $form_no = 10;
@@ -110,8 +112,16 @@ document.addEventListener("DOMContentLoaded", function() {
             // 一時的な要素を削除
             document.body.removeChild(tempInput);
 
-            // コピー完了のフィードバック
-            alert("コピーしました: " + text);
+            // コピー完了のフィードバック（札の中に2秒だけ出す。ブラウザの小窓 alert は、押すまで画面が止まるので使わない）
+            let el = this;
+            if (!el.dataset.originalText) {
+                el.dataset.originalText = el.textContent;
+            }
+            el.textContent = "コピーしました";
+            clearTimeout(el.lwCopyTimer);
+            el.lwCopyTimer = setTimeout(function() {
+                el.textContent = el.dataset.originalText;
+            }, 2000);
         });
     });
 });

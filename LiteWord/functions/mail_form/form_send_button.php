@@ -7,7 +7,7 @@ $form_set_no = sanitize_text_field($args);
 ?>
 <div class="none_plugin_message"></div>
 <div class="lw_mail_form_wrap reset bg_color">
-    <?=lw_mail_set_header("問合せフォーム $form_set_no 「送信ボタンの設定」")?>
+    <?=lw_mail_set_header("お問い合わせフォーム $form_set_no 「送信ボタンの設定」")?>
     <?=lw_mail_set_tab_menu($form_set_no)?>
     <div class="lw_mail_send_set">
         <form action="" method="post">
