@@ -1423,6 +1423,8 @@ function lw_dashboard_sidebar_and_modals() {
                     <p>読み込み中...</p>
                 </div>
                 <form id="lw-footer-form" style="display:none;">
+                    <?php // ヘッダーの小窓と同じく、見本の絵と選んだあとの姿の違いを先に知らせる（2026-11-27）。鍵の一文は、鍵つきのパターンがあるときだけ wizard.js が出す ?>
+                    <p class="lw-pattern-intro">絵は見本です。サイト名と色は、あなたのサイトのものになります。<span class="lw-pattern-intro-lock" style="display:none;">鍵の付いていないパターンから選べます。</span></p>
                     <div class="lw-pattern-grid" id="lw-footer-patterns">
                         <!-- パターンはJavaScriptで動的に追加 -->
                     </div>

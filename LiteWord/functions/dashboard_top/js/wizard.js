@@ -532,6 +532,10 @@
                             const disabled = ptn.locked ? ' disabled' : '';
                             const lockIcon = ptn.locked ? '<span class="lw-pattern-lock"><span class="dashicons dashicons-lock"></span></span>' : '';
                             const lockMsg = ptn.locked ? '<span class="lw-pattern-lock-msg">' + ptn.locked_message + '</span>' : '';
+                            // 見本の絵と違う所の一言（ヘッダーの小窓と同じ。pattern_registry.php の lw_part_wizard_pattern_notes()）
+                            const notes = (ptn.notes || []).map(function(line) {
+                                return '<span class="lw-pattern-note">' + line + '</span>';
+                            }).join('');
                             $grid.append(
                                 '<label class="lw-pattern-item' + selected + locked + '">' +
                                     '<input type="radio" name="footer_ptn" value="' + ptn.value + '"' + checked + disabled + '>' +
@@ -540,10 +544,15 @@
                                         lockIcon +
                                     '</div>' +
                                     '<span class="lw-pattern-label">' + ptn.label + '</span>' +
+                                    notes +
                                     lockMsg +
                                 '</label>'
                             );
                         });
+
+                        // 「鍵の付いていないパターンから選べます」は、鍵つきのパターンがあるときだけ出す
+                        const hasLockedFooter = data.patterns.some(function(ptn) { return ptn.locked; });
+                        $('#lw-footer-form .lw-pattern-intro-lock').toggle(hasLockedFooter);
 
 
                     }
