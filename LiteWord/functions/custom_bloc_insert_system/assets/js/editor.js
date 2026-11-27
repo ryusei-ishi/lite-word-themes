@@ -279,6 +279,38 @@
     );
 
     /**
+     * 中身の無い段落か（テンプレートで置き換えてよい空の行）。2026-11-27
+     * 本文を全部消したあとに WordPress が残す段落（保存すると <p class=""></p> になる）は、wp.blocks.isUnmodifiedDefaultBlock で分かる。
+     * 文字だけ消して色などの設定が残った段落も空の行として扱うため、文字の有無でも見る
+     */
+    function isEmptyParagraphBlock(block) {
+        if (!block || block.name !== 'core/paragraph') return false;
+        if (block.innerBlocks && block.innerBlocks.length) return false;
+        if (typeof wp.blocks.isUnmodifiedDefaultBlock === 'function' && wp.blocks.isUnmodifiedDefaultBlock(block)) return true;
+        var content = block.attributes ? block.attributes.content : '';
+        return String(content == null ? '' : content) === '';
+    }
+
+    /**
+     * セクションテンプレートを入れるとき、置き換える空の段落を探す（2026-11-27）
+     * ①ページの中身が空の段落1つだけのとき → その段落 ②いちばん外の段で、選んでいるのが空の段落のとき → その段落
+     * 見つからなければ null（今までどおり最後に入れる）
+     */
+    function findEmptyParagraphTarget(allBlocks, selectedClientId) {
+        if (allBlocks.length === 1 && isEmptyParagraphBlock(allBlocks[0])) {
+            return allBlocks[0].clientId;
+        }
+        if (selectedClientId) {
+            for (var i = 0; i < allBlocks.length; i++) {
+                if (allBlocks[i].clientId === selectedClientId) {
+                    return isEmptyParagraphBlock(allBlocks[i]) ? selectedClientId : null;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
      * 単一ブロックをエディタに挿入（カーソル位置に挿入）
      */
     function insertSingleBlock(block) {
@@ -2146,9 +2178,17 @@
                                             var blocks = jsonToBlocks(data.data);
                                             if (blocks.length > 0) {
                                                 var blockEditor = wp.data.select('core/block-editor');
-                                                var insertBlocksAction = wp.data.dispatch('core/block-editor').insertBlocks;
+                                                var editorActions = wp.data.dispatch('core/block-editor');
                                                 var allBlocks = blockEditor.getBlocks();
-                                                insertBlocksAction(blocks, allBlocks.length);
+                                                // 空の段落（本文を全部消すと WordPress が1つ残す・空の行を選んだまま開いたとき）は、テンプレートで置き換える。
+                                                // 2026-11-27 までは、いつも最後に入り、空の段落がいちばん上に残って <p class=""></p> として保存されていた
+                                                var emptyTargetId = findEmptyParagraphTarget(allBlocks, blockEditor.getSelectedBlockClientId());
+                                                if (emptyTargetId) {
+                                                    editorActions.replaceBlocks(emptyTargetId, blocks);
+                                                } else {
+                                                    // ほかは今までどおり、いちばん最後に入れる
+                                                    editorActions.insertBlocks(blocks, allBlocks.length);
+                                                }
                                                 dispatch('core/notices').createSuccessNotice(
                                                     'テンプレート「' + t.name + '」を挿入しました',
                                                     { type: 'snackbar', isDismissible: true }

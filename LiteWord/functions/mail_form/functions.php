@@ -53,6 +53,22 @@ function lw_mail_form_saved($mark = false) {
     return $saved;
 }
 
+/**
+ * 同意のリンクのはじめの行き先（URL の欄が空のとき・2026-11-27）
+ * WordPress の「設定 → プライバシー」で選んだページが公開中ならそのページ（get_privacy_policy_url は公開中のときだけ返す）。
+ * 無いときは今までどおり home_url()/privacy-policy。それまでは、いつも /privacy-policy に決め打ちで、
+ * 別のスラッグのページを作った人・パーマリンクが「基本」の人は 404 になっていた
+ *
+ * @return string URL
+ */
+function lw_mail_form_default_consent_url() {
+    $url = function_exists('get_privacy_policy_url') ? get_privacy_policy_url() : '';
+    if (!is_string($url) || $url === '') {
+        $url = home_url() . "/privacy-policy";
+    }
+    return $url;
+}
+
 //header部分
 function lw_mail_set_header($title = "" , $btn_type = "submit" , $btn_text = "変更内容を保存する" , $btn_link = "" ,$set_no = "1") {
     ?>

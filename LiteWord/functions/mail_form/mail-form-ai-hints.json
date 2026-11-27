@@ -223,12 +223,14 @@
 				"switch": {
 					"aiDescription": "同意チェック欄の表示/非表示を切り替える。",
 					"optionKey": "form_consent_set_{フォーム番号}_switch",
+					"defaultValue": "off（保存していないときは非表示。設定画面にも「非表示」と出る）",
 					"options": { "on": "表示", "off": "非表示" },
 					"userGuide": "プライバシーポリシーへの同意が必要な場合は「表示」にする。個人情報を取得するフォームでは必須。"
 				},
 				"type": {
 					"aiDescription": "同意表示のタイプを選択する。URLリンク型は規約ページへのリンクを表示し、テキスト型はフォーム内に規約の全文を埋め込む。",
 					"optionKey": "form_consent_set_{フォーム番号}_type",
+					"defaultValue": "type_url（保存していないときは URL リンク型と同じに出る。設定画面にも URL リンク型が選ばれた形で出る）",
 					"options": {
 						"type_url": "URLで規約ページのリンク先を指定",
 						"type_text": "送信ボタンの上に文章の表示"
@@ -236,9 +238,9 @@
 					"userGuide": "シンプルにしたい場合は「URLリンク型」でプラポページへのリンクを貼る。規約全文を表示したい場合は「テキスト型」を選ぶ。"
 				},
 				"url": {
-					"aiDescription": "URLリンク型の場合のリンク先URL。空欄の場合はデフォルトで /privacy-policy が使われる。",
+					"aiDescription": "URLリンク型の場合のリンク先URL。空欄の場合は、WordPress の「設定 → プライバシー」で選んだ公開中のページ（get_privacy_policy_url）が使われる。そのページが無い・公開していないときは {サイトURL}/privacy-policy（2026-11-27 までは、いつも /privacy-policy だった）。",
 					"optionKey": "form_consent_set_{フォーム番号}_url",
-					"defaultValue": "{サイトURL}/privacy-policy",
+					"defaultValue": "「設定 → プライバシー」で選んだ公開中のページのURL（無いときは {サイトURL}/privacy-policy）",
 					"userGuide": "プライバシーポリシーページのURLを入力する。"
 				},
 				"label": {
@@ -248,7 +250,7 @@
 					"userGuide": "例：「利用規約」「プライバシーポリシー」など。チェックボックスには「○○に同意する」と表示される。"
 				},
 				"p": {
-					"aiDescription": "テキスト型の場合にフォーム内に表示される規約の本文。WordPressのリッチエディタ（TinyMCE）で編集可能。H2/H3/H4/Pタグが使える。",
+					"aiDescription": "テキスト型（type_text）の場合にフォーム内に表示される規約の本文。URLリンク型では使われない。WordPressのリッチエディタ（TinyMCE）で編集可能。H2/H3/H4/Pタグが使える。",
 					"optionKey": "form_consent_set_{フォーム番号}_p",
 					"userGuide": "規約全文を直接入力する。見出し（H2〜H4）や段落を使って読みやすく整形できる。"
 				}

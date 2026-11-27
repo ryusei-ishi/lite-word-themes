@@ -74,7 +74,18 @@ function lw_dashboard_enqueue_assets($hook) {
     $access_token = get_user_meta($current_user_id, 'lw_target_shop_token', true);
     $is_activated = !empty($access_token);
 
+    // ステップ12 の小窓から、法的ページを開く・作る行き先（2026-11-27）
+    // プライバシーポリシーは、WordPress の「設定 → プライバシー」で選んだページ（はじめは WordPress が作った下書き）の編集画面
+    $lw_privacy_page_id = (int) get_option('wp_page_for_privacy_policy');
+    $lw_privacy_status = $lw_privacy_page_id ? get_post_status($lw_privacy_page_id) : false;
+    $lw_privacy_edit_url = '';
+    if ($lw_privacy_status && $lw_privacy_status !== 'trash') {
+        $lw_privacy_edit_url = (string) get_edit_post_link($lw_privacy_page_id, 'raw');
+    }
+
     wp_localize_script('lw-wizard', 'lwWizard', array(
+        'privacyEditUrl' => $lw_privacy_edit_url,
+        'newPageUrl' => admin_url('post-new.php?post_type=page'),
         'ajaxUrl' => admin_url('admin-ajax.php'),
         'adminUrl' => admin_url(),
         // （2026-11-02 の点検 T15）購読者にもダッシュボードの nonce を渡していた。
@@ -2164,6 +2175,8 @@ function lw_dashboard_sidebar_and_modals() {
                     <div class="lw-privacy-requirements" id="lw-privacy-requirements">
                         <p class="lw-privacy-hint">上記の項目にチェックを入れると、必要なページが表示されます。</p>
                     </div>
+                        <?php // ページの作り方（2026-11-27 まで、小窓のどこにも書いていなかった） ?>
+                    <p class="lw-privacy-template-hint">ページの編集画面で「Lwブロックを挿入」→「テンプレート」を開き、「プライバシー」「規約」「特定商取引」と探すと、無料のひな形があります。</p>
                 </div>
 
                 <!-- ページ作成状況の確認 -->
@@ -2201,6 +2214,8 @@ function lw_dashboard_sidebar_and_modals() {
                 </div>
 
                 <div class="lw-form-actions">
+                    <?php // 「必須」のページの「作成した」にチェックが無いまま「確認完了」を押したときの一言（wizard.js の PrivacyModal.complete）。ボタンの段は小窓の下にいつも見えているので、一言もその段に出す ?>
+                    <p class="lw-privacy-complete-msg" id="lw-privacy-complete-msg" role="status" style="display:none;"></p>
                     <button type="button" class="lw-btn-cancel" data-modal="lw-privacy-modal">閉じる</button>
                     <button type="button" class="lw-btn lw-btn-primary" id="lw-privacy-complete">
                         <span class="dashicons dashicons-yes"></span> 確認完了

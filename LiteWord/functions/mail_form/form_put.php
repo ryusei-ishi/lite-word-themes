@@ -278,7 +278,8 @@ foreach ( $form_data as $idx => $field ) :
             if ($consent_switch == "on"): 
                 $consent_url = get_option("form_consent_set_{$form_set_no}_url");
                 if(empty($consent_url)){
-                    $consent_url = home_url()."/privacy-policy";
+                    // URL の欄が空なら、WordPress の「設定 → プライバシー」で選んだ公開中のページ。無いときは今までどおり /privacy-policy（2026-11-27）
+                    $consent_url = lw_mail_form_default_consent_url();
                 }
                 $consent_text = get_option("form_consent_set_{$form_set_no}_p");
                 $consent_label = get_option("form_consent_set_{$form_set_no}_label");

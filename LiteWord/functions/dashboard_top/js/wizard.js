@@ -2967,15 +2967,26 @@
     // プライバシーポリシー確認モーダル
     const PrivacyModal = {
         init: function() {
-            // ステップ12をクリックでモーダルを開く
+            // ステップ12をクリックでモーダルを開く（前に付けた印を戻してから開く）
             $('#lw-step-privacy').on('click', function(e) {
                 e.preventDefault();
+                PrivacyModal.restoreChecks();
+                PrivacyModal.updateRequirements();
+                PrivacyModal.emptyConfirmed = false;
+                $('#lw-privacy-complete-msg').hide().text('');
                 Modal.open('lw-privacy-modal');
             });
 
             // チェックボックス変更時に必要なページを更新
             $('.lw-privacy-checkbox').on('change', function() {
                 PrivacyModal.updateRequirements();
+            });
+
+            // 印はブラウザに覚えておく（ページを作りに行って戻ると、ダッシュボードが読み直されて全部消えていた・2026-11-27）
+            $('.lw-privacy-checkbox, .lw-privacy-done-checkbox').on('change', function() {
+                PrivacyModal.saveChecks();
+                PrivacyModal.emptyConfirmed = false;
+                $('#lw-privacy-complete-msg').hide().text('');
             });
 
             // 確認完了ボタン
@@ -2993,6 +3004,9 @@
             const hasNewsletter = $('#lw-privacy-newsletter').is(':checked');
 
             const requirements = [];
+            // ページを開く・作る行き先（index.php の lwWizard）。プライバシーポリシーは、WordPress の「設定 → プライバシー」のページの編集画面
+            const newPageUrl = lwWizard.newPageUrl || (lwWizard.adminUrl + 'post-new.php?post_type=page');
+            const privacyUrl = lwWizard.privacyEditUrl || newPageUrl;
 
             // プライバシーポリシーは常に必要
             if (hasContactForm || hasEC || hasMembership || hasAnalytics || hasAds || hasNewsletter) {
@@ -3000,7 +3014,10 @@
                     title: 'プライバシーポリシー',
                     desc: '個人情報の取り扱いについて明記したページ。お問い合わせフォームや会員登録がある場合は必須です。',
                     type: 'required',
-                    icon: 'dashicons-shield'
+                    icon: 'dashicons-shield',
+                    done: '#lw-privacy-done-policy',
+                    url: privacyUrl,
+                    linkText: lwWizard.privacyEditUrl ? 'ページを開く' : 'ページを作る'
                 });
             }
 
@@ -3010,7 +3027,10 @@
                     title: '利用規約',
                     desc: 'サービスの利用条件を定めたページ。会員制サイトやECサイトでは必須です。',
                     type: 'required',
-                    icon: 'dashicons-media-document'
+                    icon: 'dashicons-media-document',
+                    done: '#lw-privacy-done-terms',
+                    url: newPageUrl,
+                    linkText: 'ページを作る'
                 });
                 $('#lw-privacy-status-terms').show();
             } else {
@@ -3023,7 +3043,10 @@
                     title: '特定商取引法に基づく表記',
                     desc: '通信販売を行う場合に法律で義務付けられているページ。事業者情報や返品条件などを記載します。',
                     type: 'required',
-                    icon: 'dashicons-store'
+                    icon: 'dashicons-store',
+                    done: '#lw-privacy-done-law',
+                    url: newPageUrl,
+                    linkText: 'ページを作る'
                 });
                 $('#lw-privacy-status-law').show();
             } else {
@@ -3036,7 +3059,10 @@
                     title: 'Cookieポリシー',
                     desc: 'Cookie（クッキー）の使用について説明するページ。アクセス解析や広告を使用する場合は推奨されます。',
                     type: 'recommended',
-                    icon: 'dashicons-admin-settings'
+                    icon: 'dashicons-admin-settings',
+                    done: '#lw-privacy-done-cookie',
+                    url: newPageUrl,
+                    linkText: 'ページを作る'
                 });
                 $('#lw-privacy-status-cookie').show();
             } else {
@@ -3057,15 +3083,80 @@
                     html += '<span class="lw-privacy-req-badge ' + req.type + '">' + (req.type === 'required' ? '必須' : '推奨') + '</span>';
                     html += '</p>';
                     html += '<p class="lw-privacy-req-desc">' + req.desc + '</p>';
+                    // ページを開く・作るリンク（同じタブで開く。戻ったときのチェックは、ブラウザに覚えている）
+                    html += '<a class="lw-btn-secondary lw-privacy-req-link" href="' + PrivacyModal.escapeAttr(req.url) + '">';
+                    html += '<span class="dashicons ' + (req.linkText === 'ページを開く' ? 'dashicons-edit' : 'dashicons-plus-alt2') + '"></span>' + req.linkText + '</a>';
                     html += '</div>';
                     html += '</div>';
                 });
                 html += '</div>';
                 $container.html(html);
             }
+            PrivacyModal.lastRequirements = requirements;
+        },
+
+        escapeAttr: function(text) {
+            return String(text || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        },
+
+        // 印を覚える場所（サイトごとに分ける。localhost では同じブラウザで複数のサイトを開くため）
+        storageKey: function() {
+            return 'lw_privacy_checks:' + (lwWizard.adminUrl || '');
+        },
+
+        saveChecks: function() {
+            const state = {};
+            $('.lw-privacy-checkbox, .lw-privacy-done-checkbox').each(function() {
+                if (this.id) {
+                    state[this.id] = this.checked;
+                }
+            });
+            try {
+                window.localStorage.setItem(PrivacyModal.storageKey(), JSON.stringify(state));
+            } catch (e) {
+                // 保存できないブラウザ（プライベートなど）では、今までどおり画面の中だけで持つ
+            }
+        },
+
+        restoreChecks: function() {
+            let state = null;
+            try {
+                state = JSON.parse(window.localStorage.getItem(PrivacyModal.storageKey()) || 'null');
+            } catch (e) {
+                state = null;
+            }
+            if (!state || typeof state !== 'object') {
+                return;
+            }
+            $('.lw-privacy-checkbox, .lw-privacy-done-checkbox').each(function() {
+                if (this.id && Object.prototype.hasOwnProperty.call(state, this.id)) {
+                    this.checked = !!state[this.id];
+                }
+            });
         },
 
         complete: function() {
+            // 2026-11-27 までは、何もチェックしていなくても・ページを作っていなくても、押すと完了になった
+            const requirements = PrivacyModal.lastRequirements || [];
+            const $msg = $('#lw-privacy-complete-msg');
+
+            // 「サイトの運営内容」にチェックが1つも無いときは、1回目は一言だけ出す（当てはまるものが本当に無いサイトは、もう一度押せば完了）
+            if (!requirements.length && !PrivacyModal.emptyConfirmed) {
+                PrivacyModal.emptyConfirmed = true;
+                $msg.text('「サイトの運営内容」に、まだチェックがありません。当てはまるものにチェックを入れると、必要なページが表示されます。当てはまるものが無いときは、もう一度「確認完了」を押してください。').show();
+                return;
+            }
+
+            // 「必須」のページの「作成した」にチェックが無いときは、完了にしない
+            const missing = requirements.filter(function(req) {
+                return req.type === 'required' && req.done && !$(req.done).is(':checked');
+            });
+            if (missing.length) {
+                $msg.text('まだ「作成した」にチェックが入っていないページがあります（' + missing.map(function(req) { return req.title; }).join('・') + '）。ページを作ってから「ページ作成状況の確認」にチェックを入れて、もう一度「確認完了」を押してください。').show();
+                return;
+            }
+            $msg.hide().text('');
+
             const $btn = $('#lw-privacy-complete');
             $btn.prop('disabled', true).html('<span class="dashicons dashicons-yes"></span> 完了しました！');
 

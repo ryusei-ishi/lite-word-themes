@@ -4930,3 +4930,43 @@
     color: #f59e0b;
     margin-right: 4px;
 }
+
+/* ページを開く・作るボタン（必要な法的ページの各行）と、ひな形の探し方（2026-11-27） */
+.lw-privacy-req-link {
+    margin-top: 8px;
+    text-decoration: none;
+}
+
+.lw-privacy-template-hint {
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: #4b5563;
+    line-height: 1.6;
+}
+
+/* 「閉じる」「確認完了」の段は、小窓の下にいつも見えるようにする（2026-11-27）。
+   中身が長く、1280×800 の画面では、小窓の中を下へ送らないとボタンが出なかった。
+   パターン選択の小窓（.lw-wizard-popup-pattern）と同じ色の段にする */
+#lw-privacy-modal .lw-form-actions {
+    position: sticky;
+    bottom: -25px;
+    z-index: 1;
+    flex-wrap: wrap;
+    margin: 25px -25px -25px;
+    padding: 15px 25px;
+    background: #f7fafc;
+}
+
+/* 「確認完了」を押したのに、まだ完了にできないときの一言（ボタンの段の上の行に出る） */
+.lw-privacy-complete-msg {
+    flex: 0 0 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 10px 14px;
+    background: #fffaf0;
+    border: 1px solid #fbd38d;
+    border-radius: 8px;
+    color: #744210;
+    font-size: 13px;
+    line-height: 1.6;
+}
