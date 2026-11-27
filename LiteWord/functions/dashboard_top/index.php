@@ -1448,7 +1448,7 @@ function lw_dashboard_sidebar_and_modals() {
                 </button>
             </div>
             <div class="lw-wizard-popup-body">
-                <p class="lw-pages-intro">サイトに必要な固定ページを追加してください。ドラッグ&ドロップで階層構造を変更できます。</p>
+                <p class="lw-pages-intro">サイトに必要な固定ページを追加してください。作ったページは、中身が空の「下書き」です。名前の右の札を押すと「公開」に変わります。中身は、鉛筆の印から作ります。ドラッグ&ドロップで、並びと親子を変えられます。</p>
 
                 <!-- トップページ設定 -->
                 <div class="lw-front-page-setting">
@@ -1462,6 +1462,12 @@ function lw_dashboard_sidebar_and_modals() {
                     </select>
                 </div>
 
+                <!-- トップページが下書きのときの一言（下書きのままだと、ログインしていない人には「ページが見つかりません」になる・2026-11-27 決定#3916・#3921） -->
+                <div class="lw-front-page-draft-notice" id="lw-front-page-draft-notice" style="display:none;">
+                    <p>このページは下書きです。公開にするまで、サイトを見に来た人には「ページが見つかりません」と出ます（ログインしている自分には見えます）。</p>
+                    <button type="button" id="lw-front-page-publish-btn" class="lw-btn">公開にする</button>
+                </div>
+
                 <!-- ページ追加ボタン -->
                 <div class="lw-page-add-form">
                     <button type="button" id="lw-open-add-page-btn" class="lw-btn">
@@ -1469,6 +1475,17 @@ function lw_dashboard_sidebar_and_modals() {
                         新規ページを追加
                     </button>
                 </div>
+
+                <!-- 行の印の意味（印は title だけでは、マウスを重ねないと分からないため・2026-11-27 決定#3916・#3921） -->
+                <p class="lw-pages-legend">
+                    <span class="lw-pages-legend-item"><span class="dashicons dashicons-arrow-right-alt"></span>子ページにする</span>
+                    <span class="lw-pages-legend-item"><span class="dashicons dashicons-arrow-left-alt"></span>親を解除</span>
+                    <span class="lw-pages-legend-item"><span class="dashicons dashicons-edit-page"></span>名前とURL</span>
+                    <span class="lw-pages-legend-item"><span class="dashicons dashicons-edit"></span>中身を作る</span>
+                    <span class="lw-pages-legend-item"><span class="dashicons dashicons-visibility"></span>見る</span>
+                    <span class="lw-pages-legend-item"><span class="dashicons dashicons-trash"></span>ゴミ箱へ</span>
+                    <span class="lw-pages-legend-item"><span class="dashicons dashicons-format-chat"></span>指示・コメント</span>
+                </p>
 
                 <!-- ページリスト -->
                 <div class="lw-pages-list-container">
@@ -1787,9 +1804,11 @@ function lw_dashboard_sidebar_and_modals() {
                     <input type="text" id="lw-add-page-slug" class="lw-form-input" placeholder="例：about、contact">
                     <p class="lw-form-hint lw-form-hint-info">
                         <span class="dashicons dashicons-info-outline"></span>
-                        スラッグとはページのURLの一部です。<br>
-                        意味のある名前を<strong>半角英数字</strong>で入力してください。<br>
-                        <span class="lw-slug-example">例：「会社概要」→ <code>about</code>、「お問い合わせ」→ <code>contact</code></span>
+                        <span class="lw-form-hint-text">
+                            スラッグとはページのURLの一部です。<br>
+                            意味のある名前を<strong>半角英数字</strong>で入力してください。<br>
+                            <span class="lw-slug-example">例：「会社概要」→ <code>about</code>、「お問い合わせ」→ <code>contact</code></span>
+                        </span>
                     </p>
                 </div>
                 <div class="lw-form-actions">
@@ -2888,6 +2907,11 @@ function lw_ajax_set_front_page() {
         $page = get_post($page_id);
         if (!$page || $page->post_type !== 'page') {
             wp_send_json_error('無効なページです');
+        }
+
+        // ゴミ箱のページはトップページにしない（ゴミ箱へ移した直後の一覧から選ばれたときのため・2026-11-27）
+        if ($page->post_status === 'trash') {
+            wp_send_json_error('ゴミ箱のページはトップページにできません');
         }
 
         update_option('show_on_front', 'page');

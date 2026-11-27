@@ -1055,7 +1055,6 @@
 
 .lw-form-hint-info {
     display: flex;
-    flex-wrap: wrap;
     align-items: flex-start;
     gap: 5px;
     padding: 12px;
@@ -1070,6 +1069,12 @@
     flex-shrink: 0;
     margin-top: 2px;
     color: #3182ce;
+}
+
+/* 印の右の文をひとかたまりにする（文・太字・改行が別々に横へ並ばないように・2026-11-27） */
+.lw-form-hint-text {
+    flex: 1;
+    min-width: 0;
 }
 
 .lw-form-hint-info code {
@@ -1087,7 +1092,6 @@
     display: block;
     width: 100%;
     margin-top: 5px;
-    padding-left: 25px;
 }
 
 /* 文字数カウント */
@@ -1631,6 +1635,28 @@
     outline: none;
 }
 
+/* トップページが下書きのときの一言 */
+.lw-front-page-draft-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 15px;
+    padding: 12px 15px;
+    background: #fffaf0;
+    border: 1px solid #fbd38d;
+    border-radius: var(--lw-radius-xs);
+    margin-bottom: 15px;
+}
+
+.lw-front-page-draft-notice p {
+    flex: 1;
+    min-width: 240px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #744210;
+}
+
 .lw-page-add-form {
     display: flex;
     gap: 10px;
@@ -1652,6 +1678,30 @@
     box-shadow: 0 0 0 3px rgba(58, 123, 213, 0.15);
     outline: none;
     background: #fff;
+}
+
+/* 行の印の意味 */
+.lw-pages-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin: 0 0 8px;
+    font-size: 12px;
+    color: var(--lw-text-light);
+}
+
+.lw-pages-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+}
+
+.lw-pages-legend-item .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    line-height: 16px;
 }
 
 .lw-pages-list-container {
@@ -1827,6 +1877,13 @@
 .lw-task-status:hover {
     transform: scale(1.05);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+/* 札（公開・下書き と 進み具合）は押すと変えられるので、右に ▾ を付けて押せる形にする */
+.lw-page-status::after,
+.lw-task-status::after {
+    content: "▾";
+    margin-left: 3px;
 }
 
 /* 未着手 - グレー */

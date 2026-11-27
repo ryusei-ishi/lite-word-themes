@@ -901,7 +901,7 @@
         frontPageId: 0,
 
         init: function() {
-            // ステップ6をクリックでモーダルを開く
+            // ステップ9（固定ページ制作）をクリックでモーダルを開く
             $('#lw-step-pages').on('click', function(e) {
                 e.preventDefault();
                 Modal.open('lw-pages-modal');
@@ -976,6 +976,11 @@
                 PagesModal.setFrontPage($(this).val());
             });
 
+            // 下書きのトップページを公開にする（トップページが下書きのときだけ出るボタン）
+            $('#lw-front-page-publish-btn').on('click', function() {
+                PagesModal.publishFrontPage();
+            });
+
             // ページ編集保存
             $('#lw-save-page-edit').on('click', function() {
                 PagesModal.savePageEdit();
@@ -1046,6 +1051,7 @@
                         PagesModal.frontPageId = response.data.front_page_id || 0;
                         PagesModal.renderPages(response.data.pages);
                         PagesModal.updateFrontPageSelect(response.data.pages);
+                        PagesModal.updateFrontPageDraftNotice(response.data.pages);
                         PagesModal.initSortable();
                         // 指示バッジを更新
                         if (typeof InstructionsModal !== 'undefined') {
@@ -1103,6 +1109,59 @@
             });
 
             $select.val(PagesModal.frontPageId);
+        },
+
+        // トップページが下書きなら、一言と「公開にする」ボタンを出す
+        // （下書きのままだと、ログインしていない人には「ページが見つかりません」になる。自分には見えるので気づけない）
+        updateFrontPageDraftNotice: function(pages) {
+            const frontPageId = PagesModal.frontPageId;
+            let isDraft = false;
+
+            if (frontPageId && frontPageId != 0) {
+                pages.forEach(function(page) {
+                    if (page.id == frontPageId && page.status === 'draft') {
+                        isDraft = true;
+                    }
+                });
+            }
+
+            $('#lw-front-page-draft-notice').toggle(isDraft);
+        },
+
+        // 下書きのトップページを公開にする（札の「公開」と同じ処理を使う）
+        publishFrontPage: function() {
+            const pageId = PagesModal.frontPageId;
+            const $btn = $('#lw-front-page-publish-btn');
+
+            if (!pageId || pageId == 0) {
+                return;
+            }
+
+            $btn.prop('disabled', true).text('保存中...');
+
+            $.ajax({
+                url: lwWizard.ajaxUrl,
+                type: 'POST',
+                data: {
+                    action: 'lw_update_page_status',
+                    nonce: lwWizard.nonce,
+                    page_id: pageId,
+                    status: 'publish',
+                    schedule_date: ''
+                },
+                success: function(response) {
+                    if (response.success) {
+                        PagesModal.loadPages();
+                    } else {
+                        alert(response.data || 'ステータス変更に失敗しました');
+                    }
+                    $btn.prop('disabled', false).text('公開にする');
+                },
+                error: function() {
+                    alert('通信エラーが発生しました');
+                    $btn.prop('disabled', false).text('公開にする');
+                }
+            });
         },
 
         createPageItem: function(page) {
@@ -1498,6 +1557,9 @@
                     if (response.success) {
                         $item.slideUp(200, function() {
                             $(this).remove();
+                            // 「トップページ設定」の欄からも消すため、一覧を読み直す
+                            // （読み直さないと、ゴミ箱へ移したページを欄から選べてしまう）
+                            PagesModal.loadPages();
                         });
                     } else {
                         alert(response.data || '削除に失敗しました');
