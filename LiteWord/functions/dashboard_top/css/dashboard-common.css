@@ -1485,6 +1485,58 @@
     color: var(--lw-primary-light);
 }
 
+/* パターン選択の小窓（ヘッダー・フッター）は、一覧だけをスクロールさせる（2026-11-27）。
+   「キャンセル」「保存する」の段は、開いたときから小窓の下にいつも見えている。
+   それまでは段が一覧と同じスクロールの中にあり、下まで動かさないと「保存する」が出なかった。
+   .lw-wizard-popup-body の overflow-y: auto はそのまま残す（中が縮まないブラウザでは、今までどおり全体が動く） */
+.lw-wizard-popup-pattern .lw-wizard-popup-body {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.lw-wizard-popup-pattern .lw-wizard-popup-body > form {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.lw-wizard-popup-pattern .lw-pattern-grid {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    margin-bottom: 0;
+    padding: 25px;
+}
+
+.lw-wizard-popup-pattern .lw-form-actions {
+    flex-shrink: 0;
+    margin-top: 0;
+    padding: 15px 25px;
+    background: #f7fafc;
+}
+
+/* 見本の絵についての説明（一覧の上）と、パターンごとの一言（絵の下） */
+.lw-pattern-intro {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 14px 25px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--lw-text);
+    border-bottom: 1px solid var(--lw-border);
+}
+
+.lw-pattern-note {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--lw-text-light);
+    text-align: center;
+}
+
 /* 詳細設定ボタン */
 .lw-btn-detail {
     display: inline-flex;

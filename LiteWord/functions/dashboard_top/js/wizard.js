@@ -358,7 +358,7 @@
         customizeUrl: '',
 
         init: function() {
-            // ステップ4をクリックでモーダルを開く
+            // ステップ5（ヘッダーパターンの選択）をクリックでモーダルを開く
             $('#lw-step-header').on('click', function(e) {
                 e.preventDefault();
                 Modal.open('lw-header-modal');
@@ -406,6 +406,10 @@
                             const disabled = ptn.locked ? ' disabled' : '';
                             const lockIcon = ptn.locked ? '<span class="lw-pattern-lock"><span class="dashicons dashicons-lock"></span></span>' : '';
                             const lockMsg = ptn.locked ? '<span class="lw-pattern-lock-msg">' + ptn.locked_message + '</span>' : '';
+                            // 見本の絵と違う所の一言（pattern_registry.php の lw_part_wizard_pattern_notes()。文字は PHP 側で esc_html 済み）
+                            const notes = (ptn.notes || []).map(function(line) {
+                                return '<span class="lw-pattern-note">' + line + '</span>';
+                            }).join('');
                             $grid.append(
                                 '<label class="lw-pattern-item' + selected + locked + '">' +
                                     '<input type="radio" name="header_ptn" value="' + ptn.value + '"' + checked + disabled + '>' +
@@ -414,10 +418,15 @@
                                         lockIcon +
                                     '</div>' +
                                     '<span class="lw-pattern-label">' + ptn.label + '</span>' +
+                                    notes +
                                     lockMsg +
                                 '</label>'
                             );
                         });
+
+                        // 「鍵の付いていないパターンから選べます」は、鍵つきのパターンがあるときだけ出す
+                        const hasLocked = data.patterns.some(function(ptn) { return ptn.locked; });
+                        $('#lw-header-form .lw-pattern-intro-lock').toggle(hasLocked);
 
 
                     }
@@ -474,7 +483,7 @@
         customizeUrl: '',
 
         init: function() {
-            // ステップ5をクリックでモーダルを開く
+            // ステップ7（フッターパターンの選択）をクリックでモーダルを開く
             $('#lw-step-footer').on('click', function(e) {
                 e.preventDefault();
                 Modal.open('lw-footer-modal');

@@ -107,12 +107,34 @@ function lw_part_ptn_arr( $part, $name ) {
     return $arr;
 }
 
+// 初期設定ウィザードの一覧で、見本の絵の下に出す一言（2026-11-27）。
+// 見本の絵は部品を全部入れた姿なので、選んだあとの姿と違う所（帯・背景色・ボタン）を先に知らせる。
+// 文の中のステップの番号（ステップ6＝ヘッダー詳細設定）は、ダッシュボードのステップを増やしたら直す。
+// wizard.js がそのまま HTML に入れるので、ここで esc_html() を通す
+function lw_part_wizard_pattern_notes( $part ) {
+    if ( $part !== 'header' ) {
+        return [];
+    }
+    $cta = '右はしのボタンは、ステップ6で文字を変えたり、非表示にしたりできます';
+    $notes = [
+        'ptn_1' => [ 'いちばん上に、キャッチフレーズの帯が出ます' ],
+        'ptn_2' => [ $cta ],
+        'ptn_3' => [ 'ヘッダー全体がメインカラーになります。ロゴが同じ色だと見えないので、ステップ6で背景の色かロゴを変えます', $cta ],
+        'ptn_5' => [ '右上の文と、下のボタンの帯は、ステップ6で入れると表示されます' ],
+        'ptn_6' => [ $cta ],
+    ];
+    return array_map( function ( $lines ) {
+        return array_map( 'esc_html', $lines );
+    }, $notes );
+}
+
 // 初期設定ウィザードの一覧（選べないものも鍵をつけて並べる）
 function lw_part_wizard_patterns( $part ) {
     $base_url = get_template_directory_uri() . "/assets/image/lw_{$part}_sample/";
     $premium = lw_part_premium_pattern_labels( $part );
     $gated = lw_part_template_gated_patterns( $part );
     $has_premium = lw_header_has_premium();
+    $notes = lw_part_wizard_pattern_notes( $part );
     $patterns = [];
     foreach ( lw_part_numbered_patterns( $part ) as $ptn ) {
         $premium_locked = isset( $premium[ $ptn ] ) && ! $has_premium;
@@ -124,6 +146,8 @@ function lw_part_wizard_patterns( $part ) {
             'image' => $base_url . $ptn . '.webp',
             'locked' => $is_locked,
             'locked_message' => $premium_locked ? 'プレミアムプランで使えます' : ( $template_locked ? '特定テンプレートの購入が必要です' : '' ),
+            // 鍵つきのパターンには一言を出さない（選べないものの説明は要らない）
+            'notes' => $is_locked ? [] : ( $notes[ $ptn ] ?? [] ),
         ];
     }
     return $patterns;

@@ -1391,6 +1391,8 @@ function lw_dashboard_sidebar_and_modals() {
                     <p>読み込み中...</p>
                 </div>
                 <form id="lw-header-form" style="display:none;">
+                    <?php // 見本の絵と、選んだあとの姿の違いを先に知らせる（2026-11-27）。鍵の一文は、鍵つきのパターンがあるときだけ wizard.js が出す ?>
+                    <p class="lw-pattern-intro">絵は見本です。ロゴと色は、あなたのサイトのものになります。メニューの項目は、ステップ10で作ります。<span class="lw-pattern-intro-lock" style="display:none;">鍵の付いていないパターンから選べます。</span></p>
                     <div class="lw-pattern-grid" id="lw-header-patterns">
                         <!-- パターンはJavaScriptで動的に追加 -->
                     </div>
