@@ -923,6 +923,9 @@
             // プログレスバーを更新
             $('.lw-progress-fill').css('width', percent + '%');
             $('.lw-progress-text span').first().text(completedSteps);
+
+            // 18 / 18 のときは「すべてのステップが完了しました」を出す（2026-11-28・決定#4001）
+            $('#lw-progress-all-done').toggle(completedSteps >= totalSteps);
         }
     };
 
@@ -3012,12 +3015,16 @@
         }
     };
 
-    // ファビコン設定モーダル
+    // ファビコン設定モーダル（ステップ18）
     const FaviconModal = {
+        // 選んだ画像が正方形でないとき true（「保存する」を押せない。2026-11-28・決定#4001）
+        notSquare: false,
+
         init: function() {
             // ステップ18をクリックでモーダルを開く
             $('#lw-step-favicon').on('click', function(e) {
                 e.preventDefault();
+                FaviconModal.onOpen();
                 Modal.open('lw-favicon-modal');
             });
 
@@ -3031,12 +3038,42 @@
                 $('#lw-favicon-id').val('');
                 $('#lw-favicon-preview').html('<span class="lw-no-favicon"><span class="dashicons dashicons-format-image"></span><span>未設定</span></span>');
                 $(this).hide();
+                FaviconModal.notSquare = false;
+                $('#lw-favicon-error, #lw-favicon-note').hide();
+                FaviconModal.resetSaved();
             });
 
             // 保存ボタン
             $('#lw-favicon-save').on('click', function() {
                 FaviconModal.save();
             });
+        },
+
+        // 開くたびに、前の保存の知らせを消す（選んだまま保存していない、正方形でない画像の注意は残す）
+        onOpen: function() {
+            FaviconModal.resetSaved();
+            if (!FaviconModal.notSquare) {
+                $('#lw-favicon-error').hide();
+            }
+        },
+
+        // 保存の知らせを消し、ボタンを「保存する」「キャンセル」に戻す
+        resetSaved: function() {
+            $('#lw-favicon-saved').hide().empty();
+            $('#lw-favicon-cancel').text('キャンセル');
+            $('#lw-favicon-save')
+                .prop('disabled', FaviconModal.notSquare)
+                .toggleClass('is-blocked', FaviconModal.notSquare)
+                .html('<span class="dashicons dashicons-yes"></span> 保存する');
+        },
+
+        // 赤い字の注意（1行ずつ）
+        showError: function(lines) {
+            const $e = $('#lw-favicon-error').empty();
+            lines.forEach(function(text) {
+                $('<span>').text(text).appendTo($e);
+            });
+            $e.show();
         },
 
         openMediaUploader: function() {
@@ -3049,17 +3086,56 @@
 
             frame.on('select', function() {
                 const attachment = frame.state().get('selection').first().toJSON();
+                // 見本は、タブに出る形（真ん中の正方形）で見せる。WordPress がタブに使う 150×150 の切り抜きがあればそれを使う
+                const src = (attachment.sizes && attachment.sizes.thumbnail) ? attachment.sizes.thumbnail.url : attachment.url;
                 $('#lw-favicon-id').val(attachment.id);
-                $('#lw-favicon-preview').html('<img src="' + attachment.url + '" alt="ファビコン">');
+                $('#lw-favicon-preview').empty().append($('<img>', { src: src, alt: 'ファビコン' }));
                 $('#lw-favicon-remove').show();
+
+                // 正方形でない画像は保存できない（真ん中だけが切り取られてタブに出るため）。ほんの少しの違い（2%まで）は通す
+                const w = parseInt(attachment.width, 10) || 0;
+                const h = parseInt(attachment.height, 10) || 0;
+                FaviconModal.notSquare = !!(w && h && Math.abs(w - h) > Math.max(2, Math.round(Math.max(w, h) * 0.02)));
+                $('#lw-favicon-error, #lw-favicon-note').hide();
+                if (FaviconModal.notSquare) {
+                    FaviconModal.showError([
+                        '正方形の画像を選んでください。',
+                        '正方形でない画像は、真ん中だけが切り取られてタブに出ます。'
+                    ]);
+                } else if (w && h && Math.min(w, h) < 512) {
+                    $('#lw-favicon-note').show();
+                }
+                FaviconModal.resetSaved();
             });
 
             frame.open();
         },
 
+        // いま開いているページのタブの印を、新しい画像に替える（WordPress はタブの印をページの頭で出すので、
+        // そのままでは読み込み直すまで前の印のまま）
+        setTabIcon: function(url) {
+            if (!url) return;
+            let $links = $('link[rel~="icon"]');
+            if (!$links.length) {
+                $links = $('<link>', { rel: 'icon', sizes: '32x32' }).appendTo('head');
+            }
+            $links.attr('href', url);
+        },
+
         save: function() {
             const $btn = $('#lw-favicon-save');
-            const iconId = $('#lw-favicon-id').val();
+            const $input = $('#lw-favicon-id');
+            const iconId = parseInt($input.val(), 10) || 0;
+            const initialId = parseInt($input.attr('data-initial'), 10) || 0;
+
+            if (FaviconModal.notSquare) return;
+
+            // 画像を選ばずに保存しようとした（入っているファビコンも無い）ときは、保存せず完了にもしない
+            if (!iconId && !initialId) {
+                FaviconModal.showError(['画像を選んでください。']);
+                return;
+            }
+            $('#lw-favicon-error').hide();
 
             $btn.prop('disabled', true).html('<span class="spinner is-active" style="float:none;margin:0;"></span> 保存中...');
 
@@ -3074,18 +3150,27 @@
                 success: function(response) {
                     if (response.success) {
                         $btn.html('<span class="dashicons dashicons-yes"></span> 保存しました！');
+                        $input.attr('data-initial', iconId);
 
-                        // ステップ18（ファビコン設定）を完了にする
-                        // （番号が 17 のままで、保存すると「セキュリティプラグインの導入」が完了になっていた）
-                        const $toggle = $('.lw-step-toggle[data-step="18"]');
-                        if (!$toggle.is(':checked')) {
-                            $toggle.prop('checked', true).trigger('change');
+                        // 小窓は閉じずに、「閉じる」を押すまで知らせを残す（それまでは1秒で閉じ、タブの印が変わらないことも書いていなかった）
+                        const $saved = $('#lw-favicon-saved').empty();
+                        if (iconId) {
+                            $('<p>').text('ファビコンを保存しました。ブラウザのタブに出ます。').appendTo($saved);
+                            $('<p>').text('ほかのページのタブには、そのページを開き直したときに出ます（ブラウザによっては、変わるまで少し時間がかかります）。').appendTo($saved);
+                            FaviconModal.setTabIcon(response.data && response.data.icon_url);
+
+                            // ステップ18（ファビコン設定）を完了にする
+                            // （番号が 17 のままで、保存すると「セキュリティプラグインの導入」が完了になっていた）
+                            const $toggle = $('.lw-step-toggle[data-step="18"]');
+                            if (!$toggle.is(':checked')) {
+                                $toggle.prop('checked', true).trigger('change');
+                            }
+                        } else {
+                            // 入っていたファビコンを外した。ステップ18 のスイッチは触らない（決定#4001）
+                            $('<p>').text('ファビコンを外しました。').appendTo($saved);
                         }
-
-                        setTimeout(function() {
-                            Modal.close('lw-favicon-modal');
-                            $btn.prop('disabled', false).html('<span class="dashicons dashicons-yes"></span> 保存する');
-                        }, 1000);
+                        $saved.show();
+                        $('#lw-favicon-cancel').text('閉じる');
                     } else {
                         alert('エラー: ' + response.data);
                         $btn.prop('disabled', false).html('<span class="dashicons dashicons-yes"></span> 保存する');

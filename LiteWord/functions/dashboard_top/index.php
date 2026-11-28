@@ -362,8 +362,6 @@ function lw_dashboard_sidebar_and_modals() {
 
     <!-- カスタムコンテンツエリア -->
     <div class="lw-dashboard-content" id="lw-dashboard-content">
-        <!-- DEBUG: lw-dashboard-content 開始 -->
-        <script>console.log('[LW DEBUG] lw-dashboard-content HTML開始');</script>
         <?php
         // LiteWordテーマ更新通知
         if ( function_exists( 'lw_get_theme_update_notice_html' ) ) {
@@ -410,11 +408,13 @@ function lw_dashboard_sidebar_and_modals() {
             <div class="lw-progress-text">
                 <span><?php echo $completed_steps; ?></span> / <?php echo $total_steps; ?> 完了
             </div>
+            <?php // 18 / 18 のときの一言（スイッチで 18 になった瞬間にも wizard.js の updateProgress() が出す。2026-11-28・決定#4001） ?>
+            <p class="lw-progress-all-done" id="lw-progress-all-done"<?php echo $completed_steps < $total_steps ? ' style="display: none;"' : ''; ?>>
+                <span class="dashicons dashicons-yes-alt" aria-hidden="true"></span>すべてのステップが完了しました
+            </p>
         </div>
 
-        <script>console.log('[LW DEBUG] lw-wizard-steps 直前');</script>
         <div class="lw-wizard-steps<?php echo !$is_activated ? ' lw-not-activated' : ''; ?>">
-            <script>console.log('[LW DEBUG] lw-wizard-steps 内部開始');</script>
             <!-- ステップ1: アクティベート設定 -->
             <div class="lw-wizard-step-wrapper <?php echo $step_1_completed ? 'completed' : ''; ?> <?php echo $step_1_warning ? 'warning' : ''; ?>" data-step="1">
                 <a href="<?php echo admin_url('admin.php?page=lw_template_management'); ?>" target="_blank" class="lw-wizard-step">
@@ -918,7 +918,7 @@ function lw_dashboard_sidebar_and_modals() {
                     <span class="lw-step-number">18</span>
                     <div class="lw-step-content">
                         <span class="lw-step-title">ファビコン設定</span>
-                        <span class="lw-step-desc">ブラウザタブに表示されるアイコン</span>
+                        <span class="lw-step-desc">ブラウザのタブに出る小さなアイコン</span>
                     </div>
                     <span class="lw-step-status dashicons dashicons-arrow-right-alt2"></span>
                 </button>
@@ -2140,7 +2140,8 @@ function lw_dashboard_sidebar_and_modals() {
                             </span>
                         <?php endif; ?>
                     </div>
-                    <input type="hidden" id="lw-favicon-id" value="<?php echo esc_attr($site_icon_id); ?>">
+                    <?php // data-initial＝開いたときに入っていたファビコン（画像を選ばずに保存したのか、削除して保存したのかを見分ける） ?>
+                    <input type="hidden" id="lw-favicon-id" value="<?php echo esc_attr($site_icon_id); ?>" data-initial="<?php echo esc_attr((int) $site_icon_id); ?>">
                     <div class="lw-favicon-buttons">
                         <button type="button" class="lw-btn lw-btn-secondary" id="lw-favicon-select">
                             <span class="dashicons dashicons-upload"></span> 画像を選択
@@ -2149,13 +2150,20 @@ function lw_dashboard_sidebar_and_modals() {
                     </div>
                 </div>
 
+                <?php // 赤い字の注意（正方形でない画像・画像を選ばずに保存）と、小さい画像の一言（JS が出す。2026-11-28・決定#4001） ?>
+                <p class="lw-favicon-error" id="lw-favicon-error" role="alert" style="display: none;"></p>
+                <p class="lw-favicon-note" id="lw-favicon-note" style="display: none;">512×512 ピクセル以上の画像がおすすめです。</p>
+
                 <div class="lw-favicon-requirements">
-                    <p><strong>推奨サイズ:</strong> 512×512ピクセル以上の正方形画像</p>
-                    <p><strong>対応形式:</strong> PNG, ICO, GIF（透過PNG推奨）</p>
+                    <p><strong>大きさ:</strong> 512×512 ピクセル以上の正方形</p>
+                    <p><strong>対応形式:</strong> PNG・JPG・GIF・ICO（背景が透明な PNG がおすすめ）</p>
                 </div>
 
+                <?php // 保存できた・外したときの知らせ（「閉じる」を押すまで残す） ?>
+                <div class="lw-favicon-saved" id="lw-favicon-saved" role="status" style="display: none;"></div>
+
                 <div class="lw-form-actions">
-                    <button type="button" class="lw-btn-cancel" data-modal="lw-favicon-modal">キャンセル</button>
+                    <button type="button" class="lw-btn-cancel" id="lw-favicon-cancel" data-modal="lw-favicon-modal">キャンセル</button>
                     <button type="button" class="lw-btn lw-btn-primary" id="lw-favicon-save">
                         <span class="dashicons dashicons-yes"></span> 保存する
                     </button>
@@ -3346,5 +3354,10 @@ function lw_ajax_save_favicon() {
         delete_option('site_icon');
     }
 
-    wp_send_json_success(array('message' => 'ファビコンを保存しました'));
+    // icon_url＝ブラウザのタブに出る絵（WordPress がページの頭に出す 32×32 と同じ）。
+    // 小窓が、いま開いているタブの印をその場で替えるのに使う（2026-11-28・決定#4001）
+    wp_send_json_success(array(
+        'message' => 'ファビコンを保存しました',
+        'icon_url' => $icon_id > 0 ? get_site_icon_url(32) : ''
+    ));
 }
