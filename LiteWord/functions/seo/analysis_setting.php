@@ -12,6 +12,36 @@ wp_enqueue_style(
 	css_version(),
 	'all'
 );
+
+/* ---------- 保存の前に ID を整える（2026-11-28 ステップ16 の指摘 5） ----------
+ * 日本語入力のまま打った全角の英数字・記号（Ｇ－ や Ｇー）を半角に、空白を取ってから、下の Lw_theme_mod_text() が保存する。
+ * 保存そのものと、保存してよいかの確かめ（settings_save_guard.php）は Lw_theme_mod_text() が行う */
+$lw_analysis_saved  = false;
+$lw_analysis_posted = [];
+if ( lw_settings_save_allowed() ) {
+	foreach ( [ 'seo_set_google_analytics_id', 'seo_set_gtm_id' ] as $lw_analysis_key ) {
+		$lw_analysis_val = lw_settings_posted_string( $lw_analysis_key );
+		if ( null === $lw_analysis_val ) {
+			continue;
+		}
+		$lw_analysis_val = mb_convert_kana( $lw_analysis_val, 'as', 'UTF-8' );
+		$lw_analysis_val = str_replace( [ 'ー', '−', '‐', '―' ], '-', $lw_analysis_val );
+		$lw_analysis_val = preg_replace( '/\s+/u', '', $lw_analysis_val );
+		$_POST[ $lw_analysis_key ]             = wp_slash( $lw_analysis_val );
+		$lw_analysis_posted[ $lw_analysis_key ] = $lw_analysis_val;
+	}
+	$lw_analysis_saved = isset( $lw_analysis_posted['seo_set_google_analytics_id'] );
+}
+
+/* ---------- 保存した ID の形を見る（G- / GTM- で始まらないと、表に効かないタグが出る） ---------- */
+if ( ! function_exists( 'lw_analysis_id_hint' ) ) {
+	function lw_analysis_id_hint( $mod_name, $pattern, $message ) {
+		$val = (string) get_theme_mod( $mod_name, '' );
+		if ( '' !== $val && ! preg_match( $pattern, $val ) ) {
+			echo '<p class="lw-seo-field-error">' . esc_html( $message ) . '</p>';
+		}
+	}
+}
 ?>
 
 <div class="none_plugin_message"></div>
@@ -21,27 +51,44 @@ wp_enqueue_style(
      ======================================================= -->
 <div class="lw_seo_base_setting">
 	<div class="lw-page-title-with-help">
-		<h1>アクセス解析</h1>
+		<?php // 押した名前（ダッシュボード・左のメニュー「アクセス解析設定」）とそろえた。2026-11-28 まで「アクセス解析」（ステップ16 の指摘 7） ?>
+		<h1>アクセス解析設定</h1>
 		<?php lw_voice_help_button( 'lw-analysis-guide' ); ?>
 	</div>
 	<?php lw_voice_help_text( 'lw-analysis-guide', lw_get_analysis_guide_text() ); ?>
     <div class="lw_seo_base_setting_form_in">
         <form method="post">
             <h2>Google関係</h2>
-
+            <?php
+            // 保存したあとの知らせ（ステップ13 の Lw SEO基本設定と同じ形・2026-11-28 ステップ16 の指摘 2）。
+            // この画面にも .none_plugin_message があるので、WordPress の .notice は使わない（assets/css/admin.css が隠す）
+            if ( $lw_analysis_saved ) :
+            ?>
+                <div class="lw-seo-saved-notice" role="status"><p>設定を保存しました。</p></div>
+                <?php if ( '' !== ( $lw_analysis_posted['seo_set_google_analytics_id'] ?? '' ) && '' !== ( $lw_analysis_posted['seo_set_gtm_id'] ?? '' ) ) : // 指摘 8 ?>
+                    <div class="lw-seo-saved-notice is-warn" role="status"><p>アナリティクス ID とタグマネージャー ID の両方に入っています。二重に数えることがあるので、はじめての方はアナリティクス ID だけにしてください。</p></div>
+                <?php endif; ?>
+            <?php endif; ?>
 
             <h3>アナリティクス ID</h3>
             <?php Lw_theme_mod_text( 'seo_set_google_analytics_id' ); ?>
-            <p class="description">例）G-XXXXXXXXX</p>
+            <?php lw_analysis_id_hint( 'seo_set_google_analytics_id', '/^G-[A-Z0-9]+$/', '測定ID は G- で始まります。Googleアナリティクスの「データストリーム」の画面で確かめてください。' ); ?>
+            <p class="description">例）G-XXXXXXXXXX</p>
             <h3>タグマネージャー ID</h3>
             <?php Lw_theme_mod_text( 'seo_set_gtm_id' ); ?>
+            <?php lw_analysis_id_hint( 'seo_set_gtm_id', '/^GTM-[A-Z0-9]+$/', 'タグマネージャー ID は GTM- で始まります。' ); ?>
             <p class="description">例）GTM-XXXXXXX</p>
             <h3>ログインしている場合</h3>
-            <p>管理者・編集者はアクセス解析を無効にしますか？</p>
+            <?php
+            // 2026-11-28 まで、問い「管理者・編集者はアクセス解析を無効にしますか？」に選択肢「有効にする／無効にする」で向きがねじれ、
+            // はじめは「未選択」なのに実際は数えていた（google.php の lw_should_track() は off のときだけ数えない）。
+            // 保存する値（on・off）は変えない。保存していないときは今の動き（on＝数える）を選んだ形で出す（ステップ16 の指摘 1）
+            ?>
+            <p>ログインしている管理者・編集者のアクセスも数えますか？</p>
             <?php Lw_theme_mod_select( 'seo_set_admin_switch', [
-                "on" => '有効にする',
-                "off" => '無効にする',
-            ] ); ?>
+                'off' => '数えない（おすすめ）',
+                'on'  => '数える',
+            ], 'on', '', 'lw-seo-select', false ); ?>
 
 
             <br><br><input type="submit" value="保存" class="button">
@@ -83,14 +130,14 @@ wp_enqueue_style(
                     </ul>
                     <div class="lw-guide-example">
                         <div class="lw-guide-example-label">IDの形式</div>
-                        <code>G-XXXXXXXXX</code>（GA4の場合）<br>
-                        <code>UA-XXXXXXXX-X</code>（旧ユニバーサルアナリティクスの場合）
+                        <?php // 旧ユニバーサルアナリティクス（UA-）の行は外した。Google が計測を終えている（2026-11-28 ステップ16 の指摘 6） ?>
+                        <code>G-XXXXXXXXXX</code>（GA4の場合）
                     </div>
                     <p style="margin-top: 12px;">
                         <strong>設定手順：</strong><br>
                         1. <a href="https://analytics.google.com/" target="_blank" rel="noopener">Googleアナリティクス</a>にアクセスしてGoogleアカウントでログイン<br>
                         2. 「管理」→「プロパティを作成」でサイトを登録<br>
-                        3. 発行された「測定ID」（G-XXXXXXXXXの形式）をこの欄に入力
+                        3. 発行された「測定ID」（G-XXXXXXXXXXの形式）をこの欄に入力
                     </p>
             <?php }, 'chart-bar' ); ?>
 
@@ -127,7 +174,8 @@ wp_enqueue_style(
                         そのアクセスをカウントするかどうかを選択できます。
                     </p>
                     <p>
-                        <strong>「無効にする」を推奨する理由：</strong>
+                        <?php // 上の欄の選択肢「数えない（おすすめ）／数える」と同じ言葉にそろえた（2026-11-28 ステップ16 の指摘 1） ?>
+                        <strong>「数えない」をおすすめする理由：</strong>
                     </p>
                     <ul>
                         <li><strong>正確なデータ：</strong>自分自身のアクセスが含まれないため、実際の訪問者数を正確に把握できます</li>
@@ -136,8 +184,8 @@ wp_enqueue_style(
                     </ul>
                     <div class="lw-guide-example">
                         <div class="lw-guide-example-label">設定の選び方</div>
-                        <strong>無効にする（推奨）：</strong>管理者・編集者のアクセスはカウントしない<br>
-                        <strong>有効にする：</strong>全てのアクセスをカウントする（テスト時など）
+                        <strong>数えない（おすすめ）：</strong>管理者・編集者のアクセスは数えない<br>
+                        <strong>数える：</strong>全てのアクセスを数える（テスト時など）
                     </div>
             <?php }, 'admin-users' ); ?>
 
@@ -164,6 +212,8 @@ wp_enqueue_style(
                             Googleアナリティクスの「リアルタイム」レポートでは、設定直後から訪問者を確認できます。
                             ただし、詳細なレポートデータは24〜48時間後から表示されます。
                             まずは自分でサイトを訪問して、リアルタイムレポートでカウントされるか確認してみましょう。
+                            <?php // おすすめの「数えない」のままログインして開くと数えられず、設定を間違えたと思いやすい（2026-11-28 ステップ16 の指摘 4） ?>
+                            管理者・編集者のアクセスを「数えない」にしているときは、ログインしていないブラウザ（シークレットウィンドウ・スマホなど）で開いて確かめてください。
                         </div>
                     </div>
                 </div>

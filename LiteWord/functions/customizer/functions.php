@@ -2207,7 +2207,9 @@ if(is_admin()){
                 break;
         }
     }
-    function Lw_theme_mod_select($mod_name = "", $options = array(), $df = "", $placeholder = "", $class = "") {
+    // $show_empty … 先頭に「未選択」（$placeholder）の行を出すか。false で出さない
+    //   （アクセス解析設定の「ログインしている場合」は、未選択でも実際は「数える」で動いていた・2026-11-28 ステップ16 の指摘 1）
+    function Lw_theme_mod_select($mod_name = "", $options = array(), $df = "", $placeholder = "", $class = "", $show_empty = true) {
         // 初期化
         $mod_val = Lw_theme_mod_set($mod_name, $df); // デフォルト値を指定
         $options = is_array($options) ? $options : array();
@@ -2229,10 +2231,12 @@ if(is_admin()){
 
         // セレクトボックスを生成
         echo "<select name='" . esc_attr($mod_name) . "' class='" . esc_attr($class) . "' id='cus_pr_" . esc_attr($mod_name) . "'>";
-        if ($placeholder) {
-            echo "<option value=''>" . esc_html($placeholder) . "</option>";
-        } else {
-            echo "<option value=''>未選択</option>";
+        if ($show_empty) {
+            if ($placeholder) {
+                echo "<option value=''>" . esc_html($placeholder) . "</option>";
+            } else {
+                echo "<option value=''>未選択</option>";
+            }
         }
         foreach ($options as $key => $option) {
             $sel = ($selected === (string) $key) ? ' selected' : '';
