@@ -828,7 +828,12 @@ function lw_dashboard_sidebar_and_modals() {
                     <span class="lw-step-number">15</span>
                     <div class="lw-step-content">
                         <span class="lw-step-title">公開設定</span>
-                        <span class="lw-step-desc">検索エンジンへのインデックス設定</span>
+                        <span class="lw-step-desc">検索結果に出すかどうか</span>
+                        <?php
+                        // 「出さない」のあいだだけ出す。2026-11-28 まで、注意がどの画面にも出なかった
+                        // （admin_notices/index.php の注意はダッシュボードだけに出す作りで、ダッシュボードでは theme_update.php が知らせを全部消している・ステップ15 の指摘 1）
+                        ?>
+                        <span class="lw-step-warning" id="lw-step-publish-warning"<?php echo '0' === (string) get_option( 'blog_public' ) ? '' : ' hidden'; ?>>いまは「検索結果に出さない」になっています</span>
                     </div>
                     <span class="lw-step-status dashicons dashicons-arrow-right-alt2"></span>
                 </button>
@@ -1128,24 +1133,27 @@ function lw_dashboard_sidebar_and_modals() {
                             <label class="lw-publish-option">
                                 <input type="radio" name="blog_public" value="1">
                                 <span class="lw-publish-option-content">
+                                    <?php // 2026-11-28 まで題は「検索エンジンにインデックスさせる」、説明は「サイトが検索結果に表示されます（推奨）」（言い切りすぎ・ステップ15 の指摘 3・4） ?>
                                     <span class="lw-publish-option-title">
                                         <span class="dashicons dashicons-visibility"></span>
-                                        検索エンジンにインデックスさせる
+                                        検索結果に出す（インデックスさせる）
                                     </span>
-                                    <span class="lw-publish-option-desc">サイトが検索結果に表示されます（推奨）</span>
+                                    <span class="lw-publish-option-desc">Google などが、このサイトを検索結果に載せられるようにします（公開するときはこちら）</span>
                                 </span>
                             </label>
                             <label class="lw-publish-option">
                                 <input type="radio" name="blog_public" value="0">
                                 <span class="lw-publish-option-content">
+                                    <?php // 2026-11-28 まで説明は「サイトが検索結果に表示されません（開発中はこちら）」。サイトそのものはアドレスを知っている人に見えるのに、隠れると思われやすかった ?>
                                     <span class="lw-publish-option-title">
                                         <span class="dashicons dashicons-hidden"></span>
-                                        検索エンジンにインデックスさせない
+                                        検索結果に出さない（インデックスさせない）
                                     </span>
-                                    <span class="lw-publish-option-desc">サイトが検索結果に表示されません（開発中はこちら）</span>
+                                    <span class="lw-publish-option-desc">検索エンジンに「検索結果に載せないで」とお願いします。アドレスを知っている人には、サイトは見えます（作っている途中はこちら）</span>
                                 </span>
                             </label>
                         </div>
+                        <p class="lw-publish-error" id="lw-publish-error" hidden>どちらかを選んでください。</p>
                     </div>
                     <div class="lw-form-actions">
                         <button type="button" class="lw-btn-cancel" data-modal="lw-publish-modal">キャンセル</button>
@@ -2610,7 +2618,11 @@ function lw_ajax_save_publish_settings() {
         wp_send_json_error('権限がありません');
     }
 
-    $blog_public = isset($_POST['blog_public']) && $_POST['blog_public'] === '1' ? '1' : '0';
+    // 0 か 1 のときだけ保存する。2026-11-28 まで、値が送られないと「出さない」（0）で保存していた（ステップ15 の指摘 5）
+    $blog_public = isset($_POST['blog_public']) ? (string) wp_unslash($_POST['blog_public']) : '';
+    if ($blog_public !== '0' && $blog_public !== '1') {
+        wp_send_json_error('どちらかを選んでください。');
+    }
 
     update_option('blog_public', $blog_public);
 

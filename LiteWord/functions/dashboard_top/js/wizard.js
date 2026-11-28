@@ -615,7 +615,7 @@
     // 公開設定モーダル
     const PublishModal = {
         init: function() {
-            // ステップ11をクリックでモーダルを開く
+            // ステップ15をクリックでモーダルを開く
             $('#lw-step-publish').on('click', function(e) {
                 e.preventDefault();
                 Modal.open('lw-publish-modal');
@@ -627,11 +627,17 @@
                 e.preventDefault();
                 PublishModal.save();
             });
+
+            // 丸を選んだら「どちらかを選んでください。」を消す
+            $('#lw-publish-form').on('change', 'input[name="blog_public"]', function() {
+                $('#lw-publish-error').prop('hidden', true);
+            });
         },
 
         load: function() {
             $('#lw-publish-loading').show();
             $('#lw-publish-form').hide();
+            $('#lw-publish-error').prop('hidden', true);
 
             $.ajax({
                 url: lwWizard.ajaxUrl,
@@ -655,11 +661,16 @@
         },
 
         save: function() {
+            const blogPublic = $('input[name="blog_public"]:checked').val();
+            // どちらも選ばれていないと値が送られず、2026-11-28 まで「出さない」（0）で保存していた（ステップ15 の指摘 5）
+            if (blogPublic !== '0' && blogPublic !== '1') {
+                $('#lw-publish-error').prop('hidden', false);
+                return;
+            }
+
             const $btn = $('#lw-publish-form button[type="submit"]');
             const originalText = $btn.text();
             $btn.prop('disabled', true).text('保存中...');
-
-            const blogPublic = $('input[name="blog_public"]:checked').val();
 
             $.ajax({
                 url: lwWizard.ajaxUrl,
@@ -671,6 +682,8 @@
                 },
                 success: function(response) {
                     if (response.success) {
+                        // ステップ15 のカードの「いまは『検索結果に出さない』になっています」を、保存した値に合わせる（ステップ15 の指摘 1）
+                        $('#lw-step-publish-warning').prop('hidden', blogPublic !== '0');
                         $btn.text('保存しました!');
                         setTimeout(function() {
                             Modal.close('lw-publish-modal');

@@ -751,6 +751,21 @@
     color: var(--lw-text-light);
 }
 
+/* ステップ15「検索結果に出さない」のあいだの一言（2026-11-28 ステップ15 の指摘 1）。今やるステップ（色の付いたカード）でも読めるよう地を付ける */
+.lw-step-warning {
+    align-self: flex-start;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: #fef2f2;
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.lw-step-warning[hidden] {
+    display: none;
+}
+
 .lw-wizard-step.current .lw-step-desc {
     color: rgba(255, 255, 255, 0.8);
 }
@@ -3184,9 +3199,29 @@
     background: #fff;
 }
 
+/* 同じ小窓の .lw-form-group label（display: block）に負けて、丸だけが1行目に離れていた（2026-11-28 ステップ15 の指摘 2） */
+.lw-form-group .lw-publish-option {
+    display: flex;
+    margin-bottom: 0;
+    font-size: inherit;
+    font-weight: inherit;
+}
+
 .lw-publish-option:hover {
     border-color: var(--lw-primary-light);
     background: var(--lw-bg-blue-light);
+}
+
+/* どちらも選ばずに「保存する」を押したときの一言（ステップ15 の指摘 5） */
+.lw-publish-error {
+    margin: 10px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #dc2626;
+}
+
+.lw-publish-error[hidden] {
+    display: none;
 }
 
 .lw-publish-option input[type="radio"] {
