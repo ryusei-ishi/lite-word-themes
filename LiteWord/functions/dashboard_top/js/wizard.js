@@ -2626,15 +2626,21 @@
     });
 
     // ========================================
-    // セキュリティプラグイン選択モーダル
+    // セキュリティプラグイン選択モーダル（ステップ17）
     const SecurityPluginModal = {
         selectedPlugin: null,
+        // 小窓から有効にしたら true。小窓を閉じたときにダッシュボードを読み込み直す（左のメニューにプラグインが出る）
+        reloadOnClose: false,
 
         init: function() {
-            // ステップ15をクリックでモーダルを開く
+            // ステップ17をクリックでモーダルを開く
             $('#lw-step-security-plugin').on('click', function(e) {
                 e.preventDefault();
                 Modal.open('lw-security-plugin-modal');
+                // 3つのどれかがもう有効なら、ステップ17 を完了にする（前から使っているサイト。2026-11-28・決定#3997）
+                if ($('#lw-security-active-note').attr('data-active-name')) {
+                    SecurityPluginModal.completeStep();
+                }
             });
 
             // ラジオボタン選択時
@@ -2644,13 +2650,38 @@
                     key: $radio.val(),
                     slug: $radio.data('slug'),
                     file: $radio.data('file'),
+                    name: $radio.data('name'),
+                    settingsUrl: $radio.data('settings-url'),
+                    searchUrl: $radio.data('search-url'),
                     installed: $radio.data('installed') === 1 || $radio.data('installed') === '1',
                     active: $radio.data('active') === 1 || $radio.data('active') === '1'
                 };
 
+                // 前に選んだもののインストールの失敗の知らせは消す
+                $('#lw-security-result').hide().empty();
+
                 // ボタンの状態を更新
                 SecurityPluginModal.updateButtons();
             });
+
+            // どれも有効でないときは、おすすめを選んだ状態で開く（PHP が checked を付けている）
+            $('input[name="security_plugin"]:checked:not(:disabled)').trigger('change');
+
+            // 新しいログインの URL をコピー（SiteGuard）
+            $('#lw-security-login-url-copy').on('click', function() {
+                SecurityPluginModal.copyLoginUrl($(this));
+            });
+
+            // 小窓から有効にしたあとに閉じたら（×・閉じる・外側・Esc のどれでも）、ダッシュボードを読み込み直す
+            const modalEl = document.getElementById('lw-security-plugin-modal');
+            if (modalEl && window.MutationObserver) {
+                new MutationObserver(function() {
+                    if (SecurityPluginModal.reloadOnClose && !modalEl.classList.contains('active')) {
+                        SecurityPluginModal.reloadOnClose = false;
+                        window.location.reload();
+                    }
+                }).observe(modalEl, { attributes: true, attributeFilter: ['class'] });
+            }
 
             // インストールボタン
             $('#lw-security-install-btn').on('click', function() {
@@ -2716,9 +2747,76 @@
             $('#lw-security-activate-btn').show();
         },
 
+        // ステップ17（セキュリティプラグインの導入）を完了にする
+        completeStep: function() {
+            const $toggle = $('.lw-step-toggle[data-step="17"]');
+            if ($toggle.length && !$toggle.is(':checked')) {
+                $toggle.prop('checked', true).trigger('change');
+            }
+        },
+
+        // 1つ有効にしたら、ほかの丸は選べなくし、一覧の上に一言（セキュリティプラグインは1つだけ）
+        lockOthers: function(name) {
+            $('input[name="security_plugin"]').each(function() {
+                const $r = $(this);
+                if (String($r.data('active')) !== '1') {
+                    $r.prop('disabled', true).prop('checked', false);
+                    $r.closest('.lw-security-plugin-item').addClass('is-locked');
+                }
+            });
+            const $note = $('#lw-security-active-note');
+            $note.attr('data-active-name', name)
+                .text(String($note.attr('data-template') || '').replace('%s', name))
+                .show();
+        },
+
+        // インストールに失敗したとき: サーバーの言葉と、プラグインの画面から入れる道（2026-11-28・決定#3997）
+        showInstallFailed: function(reason) {
+            const plugin = SecurityPluginModal.selectedPlugin;
+            SecurityPluginModal.hideStatus();
+            const $result = $('#lw-security-result').empty()
+                .removeClass('is-success').addClass('is-error');
+            $('<p>').text('インストールできませんでした' + (reason ? '（サーバーの言葉: ' + reason + '）' : '') + '。').appendTo($result);
+            $('<p>').text('左のメニューの「プラグイン」→「新規プラグインを追加」で「' + plugin.name + '」を探して入れることもできます。').appendTo($result);
+            if (plugin.searchUrl) {
+                $('<p>').append(
+                    $('<a>', { href: plugin.searchUrl, target: '_blank', rel: 'noopener', 'class': 'lw-btn lw-btn-secondary' })
+                        .text('プラグインを追加する画面を開く')
+                ).appendTo($result);
+            }
+            $result.show();
+        },
+
+        // 新しいログインの URL をコピーする（SiteGuard）
+        copyLoginUrl: function($btn) {
+            const el = document.getElementById('lw-security-login-url-value');
+            const url = el ? el.textContent.trim() : '';
+            if (!url) return;
+            const done = function() {
+                $btn.text('コピーしました');
+                setTimeout(function() { $btn.text('コピー'); }, 2000);
+            };
+            const fallback = function() {
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+                try {
+                    if (document.execCommand('copy')) done();
+                } catch (err) {}
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(url).then(done, fallback);
+            } else {
+                fallback();
+            }
+        },
+
         installPlugin: function() {
             const plugin = SecurityPluginModal.selectedPlugin;
 
+            $('#lw-security-result').hide().empty();
             SecurityPluginModal.showStatus('プラグインをインストール中...', true);
             $('#lw-security-install-btn').prop('disabled', true);
 
@@ -2752,7 +2850,7 @@
                             SecurityPluginModal.showActivateButton();
                         }, 1000);
                     } else {
-                        SecurityPluginModal.showStatus('エラー: ' + response.data, false);
+                        SecurityPluginModal.showInstallFailed(response && typeof response.data === 'string' ? response.data : '');
                         $('#lw-security-install-btn').prop('disabled', false);
                     }
                 },
@@ -2779,7 +2877,7 @@
                 },
                 success: function(response) {
                     if (response.success) {
-                        SecurityPluginModal.showStatus('有効化完了！セキュリティプラグインが有効になりました。', false);
+                        SecurityPluginModal.hideStatus();
                         SecurityPluginModal.selectedPlugin.active = true;
 
                         // ラジオボタンを無効化
@@ -2793,19 +2891,34 @@
                         $item.find('.lw-security-plugin-header')
                             .append('<span class="lw-security-plugin-badge lw-badge-active">有効化済み</span>');
 
-                        // ボタンを非表示
-                        $('#lw-security-activate-btn').hide();
+                        // ほかの丸は選べなくする
+                        SecurityPluginModal.lockOthers(plugin.name);
 
-                        // ステップ17（セキュリティプラグインの導入）を完了にする
-                        // （番号が 15 のままで、有効化すると「公開設定」が完了になっていた）
-                        const $toggle = $('.lw-step-toggle[data-step="17"]');
-                        if (!$toggle.is(':checked')) {
-                            $toggle.prop('checked', true).trigger('change');
+                        // 済んだ知らせは消さずに残し、設定の画面への道を出す（それまでは2秒で消え、
+                        // ボタンが「キャンセル」だけになっていた。2026-11-28・決定#3997）
+                        const $result = $('#lw-security-result').empty()
+                            .removeClass('is-error').addClass('is-success');
+                        $('<p>').text(plugin.name + ' が有効になりました。').appendTo($result);
+                        $('<p>').text('細かい設定は、このプラグインの設定の画面で行えます。').appendTo($result);
+                        $result.show();
+
+                        // SiteGuard でログインの URL が変わったときは、新しい URL を出す
+                        if (response.data && response.data.login_url) {
+                            $('#lw-security-login-url-value').text(response.data.login_url);
+                            $('#lw-security-login-url').show();
                         }
 
-                        setTimeout(function() {
-                            SecurityPluginModal.hideStatus();
-                        }, 2000);
+                        $('#lw-security-install-btn, #lw-security-activate-btn').hide();
+                        $('#lw-security-close-btn').text('閉じる');
+                        if (plugin.settingsUrl) {
+                            $('#lw-security-settings-btn').attr('href', plugin.settingsUrl).show();
+                        }
+
+                        // ステップ17（セキュリティプラグインの導入）を完了にする
+                        SecurityPluginModal.completeStep();
+
+                        // 閉じたら読み込み直す（左のメニューにプラグインが出る）
+                        SecurityPluginModal.reloadOnClose = true;
                     } else {
                         SecurityPluginModal.showStatus('エラー: ' + response.data, false);
                         $('#lw-security-activate-btn').prop('disabled', false);
@@ -2902,7 +3015,7 @@
     // ファビコン設定モーダル
     const FaviconModal = {
         init: function() {
-            // ステップ17をクリックでモーダルを開く
+            // ステップ18をクリックでモーダルを開く
             $('#lw-step-favicon').on('click', function(e) {
                 e.preventDefault();
                 Modal.open('lw-favicon-modal');

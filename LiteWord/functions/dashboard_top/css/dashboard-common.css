@@ -4208,6 +4208,64 @@
     opacity: 0.85;
 }
 
+/* どれかが有効なとき、ほかのものは選べない（セキュリティプラグインは1つだけ。2026-11-28） */
+.lw-security-plugin-item.is-locked {
+    cursor: default;
+    opacity: 0.6;
+}
+
+/* 一覧の上の一言（どれかが有効なとき） */
+.lw-security-active-note {
+    padding: 10px 14px;
+    background: #ecfdf5;
+    border: 1px solid #10b981;
+    border-radius: 8px;
+    color: #065f46;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* 小窓は一覧だけをスクロールさせる（2026-11-28）。
+   ボタンの段（.lw-security-action-area）は、開いたときから小窓の下にいつも見えている。
+   それまでは一覧・ボタン・ご注意が同じスクロールの中にあり、1280×800 ではボタンが見えなかった
+   （ステップ5・7 のパターン選択の小窓と同じ直し）。.lw-wizard-popup-security にだけ効く */
+.lw-wizard-popup-security .lw-wizard-popup-body {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.lw-wizard-popup-security .lw-security-intro {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 20px 25px 16px;
+}
+
+.lw-wizard-popup-security .lw-security-active-note {
+    flex-shrink: 0;
+    margin: 0 25px 16px;
+}
+
+.lw-wizard-popup-security .lw-security-plugin-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    margin-bottom: 0;
+    padding: 0 25px 20px;
+}
+
+.lw-wizard-popup-security .lw-security-plugin-item {
+    flex-shrink: 0;
+}
+
+.lw-wizard-popup-security .lw-security-action-area {
+    flex-shrink: 0;
+    margin-bottom: 0;
+    padding: 15px 25px;
+    border-radius: 0;
+    border-top: 1px solid var(--lw-border);
+}
+
 .lw-security-plugin-radio {
     flex-shrink: 0;
     padding-top: 2px;
@@ -4290,15 +4348,91 @@
     border-radius: 4px;
 }
 
+/* ボタンの段。上から、知らせ（有効にしたあと・失敗したとき）→ 新しいログインの URL（SiteGuard）→ 状態とボタンの列 */
 .lw-security-action-area {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    flex-direction: column;
+    gap: 12px;
     padding: 16px;
     background: #f8fafc;
     border-radius: 8px;
     margin-bottom: 16px;
+}
+
+.lw-security-action-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.lw-security-result p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.lw-security-result p + p {
+    margin-top: 4px;
+}
+
+.lw-security-result.is-success {
+    color: #065f46;
+}
+
+.lw-security-result.is-success p:first-child {
+    font-weight: 600;
+}
+
+.lw-security-result.is-error {
+    color: #b91c1c;
+}
+
+.lw-security-result .lw-btn {
+    margin-top: 4px;
+}
+
+/* SiteGuard で変わったあとのログインの URL（2026-11-28） */
+.lw-security-login-url {
+    padding: 12px 14px;
+    background: #fff;
+    border: 2px solid #f59e0b;
+    border-radius: 8px;
+}
+
+.lw-security-login-url p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #1e293b;
+}
+
+.lw-security-login-url-lead {
+    font-weight: 600;
+}
+
+.lw-security-login-url-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 8px 0;
+}
+
+/* 長い URL も途中で切れないよう、折り返す。押すと全部が選ばれる */
+.lw-security-login-url .lw-security-login-url-value {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 10px;
+    background: #f1f5f9;
+    border-radius: 4px;
+    font-size: 15px;
+    font-weight: 600;
+    word-break: break-all;
+    user-select: all;
+}
+
+.lw-security-login-url-row .lw-btn {
+    flex-shrink: 0;
 }
 
 .lw-security-status {
@@ -4328,33 +4462,6 @@
 
 .lw-btn-success:hover {
     background: #059669;
-}
-
-.lw-security-note-box {
-    background: #fffbeb;
-    border: 1px solid #fbbf24;
-    border-radius: 8px;
-    padding: 12px 16px;
-    font-size: 13px;
-    color: #92400e;
-}
-
-.lw-security-note-box p {
-    margin: 0 0 8px 0;
-}
-
-.lw-security-note-box ul {
-    margin: 0;
-    padding-left: 20px;
-}
-
-.lw-security-note-box li {
-    margin-bottom: 4px;
-    line-height: 1.5;
-}
-
-.lw-security-note-box li:last-child {
-    margin-bottom: 0;
 }
 
 /* ==============================================

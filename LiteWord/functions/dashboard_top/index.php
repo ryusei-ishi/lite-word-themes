@@ -1923,9 +1923,26 @@ function lw_dashboard_sidebar_and_modals() {
         $plugin['active'] = is_plugin_active($plugin['file']);
     }
     unset($plugin);
+
+    // どれかがもう有効か（2026-11-28・決定#3997）
+    // 有効なら、ほかの丸は選べなくし、一覧の上に一言を出す（セキュリティプラグインは1つだけ）。
+    // どれも有効でなければ、おすすめを選んだ状態で開く（開いたときから「インストール」を押せる）
+    // 有効なものがあるときは「インストール」を出さず、そのプラグインの「設定の画面を開く」を出す
+    $active_security_name = '';
+    $active_security_settings_url = '';
+    foreach ($security_plugins as $plugin) {
+        if ($plugin['active']) {
+            $active_security_name = $plugin['name'];
+            $active_security_settings_url = admin_url('admin.php?page=' . $plugin['settings_page']);
+            break;
+        }
+    }
+    unset($plugin);
+    // JS も、小窓から有効にしたときに同じ文を出す（%s にプラグインの名前が入る）
+    $active_security_note = 'すでに %s が有効です。セキュリティプラグインは1つだけにするため、ほかのものは選べません。替えたいときは、左のメニューの「プラグイン」で今のものを止めてから選んでください。';
     ?>
     <div class="lw-modal-overlay lw-wizard-modal" id="lw-security-plugin-modal">
-        <div class="lw-wizard-popup lw-wizard-popup-md">
+        <div class="lw-wizard-popup lw-wizard-popup-md lw-wizard-popup-security">
             <div class="lw-wizard-popup-header">
                 <h3>
                     <span class="dashicons dashicons-shield-alt"></span>
@@ -1936,18 +1953,35 @@ function lw_dashboard_sidebar_and_modals() {
                 </button>
             </div>
             <div class="lw-wizard-popup-body">
-                <p class="lw-security-intro">サイトを不正アクセスやハッキングから守るため、セキュリティプラグインの導入をおすすめします。<br>以下から1つお選びください。</p>
-                
+                <p class="lw-security-intro">サイトを不正アクセスやハッキングから守るため、セキュリティプラグインの導入をおすすめします。<br>以下から1つお選びください。セキュリティプラグインは1つだけ有効にします（2つ以上を有効にすると、ぶつかることがあります）。</p>
+
+                <p class="lw-security-active-note" id="lw-security-active-note"
+                    data-active-name="<?php echo esc_attr($active_security_name); ?>"
+                    data-template="<?php echo esc_attr($active_security_note); ?>"
+                    <?php echo $active_security_name === '' ? 'style="display: none;"' : ''; ?>><?php
+                    if ($active_security_name !== '') {
+                        echo esc_html(sprintf($active_security_note, $active_security_name));
+                    }
+                ?></p>
+
+                <?php // 一覧だけがスクロールする。ボタンの段（.lw-security-action-area）は小窓の下にいつも見えている ?>
                 <div class="lw-security-plugin-list">
-                    <?php foreach ($security_plugins as $key => $plugin): ?>
-                    <label class="lw-security-plugin-item <?php echo $plugin['active'] ? 'is-active' : ''; ?> <?php echo $plugin['recommended'] ? 'is-recommended' : ''; ?>">
+                    <?php foreach ($security_plugins as $key => $plugin):
+                        $is_locked = ($active_security_name !== '' && !$plugin['active']);
+                        $is_checked = ($active_security_name === '' && $plugin['recommended']);
+                    ?>
+                    <label class="lw-security-plugin-item <?php echo $plugin['active'] ? 'is-active' : ''; ?> <?php echo $plugin['recommended'] ? 'is-recommended' : ''; ?> <?php echo $is_locked ? 'is-locked' : ''; ?>">
                         <div class="lw-security-plugin-radio">
-                            <input type="radio" name="security_plugin" value="<?php echo esc_attr($key); ?>" 
+                            <input type="radio" name="security_plugin" value="<?php echo esc_attr($key); ?>"
                                 data-slug="<?php echo esc_attr($plugin['slug']); ?>"
                                 data-file="<?php echo esc_attr($plugin['file']); ?>"
+                                data-name="<?php echo esc_attr($plugin['name']); ?>"
+                                data-settings-url="<?php echo esc_url(admin_url('admin.php?page=' . $plugin['settings_page'])); ?>"
+                                data-search-url="<?php echo esc_url(admin_url('plugin-install.php?s=' . rawurlencode($plugin['name']) . '&tab=search&type=term')); ?>"
                                 data-installed="<?php echo $plugin['installed'] ? '1' : '0'; ?>"
                                 data-active="<?php echo $plugin['active'] ? '1' : '0'; ?>"
-                                <?php echo $plugin['active'] ? 'disabled' : ''; ?>>
+                                <?php echo ($plugin['active'] || $is_locked) ? 'disabled' : ''; ?>
+                                <?php checked($is_checked); ?>>
                         </div>
                         <div class="lw-security-plugin-info">
                             <div class="lw-security-plugin-header">
@@ -1971,29 +2005,41 @@ function lw_dashboard_sidebar_and_modals() {
                 </div>
 
                 <div class="lw-security-action-area">
-                    <div class="lw-security-status" id="lw-security-status" style="display: none;">
-                        <span class="spinner"></span>
-                        <span class="lw-security-status-text"></span>
-                    </div>
-                    <div class="lw-security-buttons">
-                        <button type="button" class="lw-btn lw-btn-secondary" data-modal-close="lw-security-plugin-modal">キャンセル</button>
-                        <button type="button" class="lw-btn lw-btn-primary" id="lw-security-install-btn" disabled>
-                            <span class="dashicons dashicons-download"></span>
-                            インストール
-                        </button>
-                        <button type="button" class="lw-btn lw-btn-success" id="lw-security-activate-btn" style="display: none;">
-                            <span class="dashicons dashicons-yes"></span>
-                            有効化する
-                        </button>
-                    </div>
-                </div>
+                    <?php // 有効にしたあとの知らせと、インストールに失敗したときの次の手（JS が中身を入れる。2026-11-28） ?>
+                    <div class="lw-security-result" id="lw-security-result" role="status" style="display: none;"></div>
 
-                <div class="lw-security-note-box">
-                    <p><strong>ご注意：</strong></p>
-                    <ul>
-                        <li>セキュリティプラグインは1つだけ有効にすることをおすすめします。複数を同時に有効にすると競合する場合があります。</li>
-                        <li>プラグイン導入後は、各プラグインの設定画面で詳細設定を行ってください。</li>
-                    </ul>
+                    <?php // SiteGuard を有効にして、ログインの URL が変わったとき（JS が URL を入れる。2026-11-28・決定#3997） ?>
+                    <div class="lw-security-login-url" id="lw-security-login-url" style="display: none;">
+                        <p class="lw-security-login-url-lead">ログインの URL が変わりました。<br>次からは、この URL でログインします。</p>
+                        <div class="lw-security-login-url-row">
+                            <?php // 長い URL も途中で切れないよう、欄ではなく折り返す文字で出す ?>
+                            <p class="lw-security-login-url-value" id="lw-security-login-url-value"></p>
+                            <button type="button" class="lw-btn lw-btn-secondary" id="lw-security-login-url-copy">コピー</button>
+                        </div>
+                        <p class="lw-security-login-url-note">ブックマークに入れるか、メモに控えてください。</p>
+                    </div>
+
+                    <div class="lw-security-action-row">
+                        <div class="lw-security-status" id="lw-security-status" style="display: none;">
+                            <span class="spinner"></span>
+                            <span class="lw-security-status-text"></span>
+                        </div>
+                        <div class="lw-security-buttons">
+                            <button type="button" class="lw-btn lw-btn-secondary" id="lw-security-close-btn" data-modal-close="lw-security-plugin-modal"><?php echo $active_security_name !== '' ? '閉じる' : 'キャンセル'; ?></button>
+                            <button type="button" class="lw-btn lw-btn-primary" id="lw-security-install-btn" disabled<?php echo $active_security_name !== '' ? ' style="display: none;"' : ''; ?>>
+                                <span class="dashicons dashicons-download"></span>
+                                インストール
+                            </button>
+                            <button type="button" class="lw-btn lw-btn-success" id="lw-security-activate-btn" style="display: none;">
+                                <span class="dashicons dashicons-yes"></span>
+                                有効化する
+                            </button>
+                            <a href="<?php echo $active_security_settings_url !== '' ? esc_url($active_security_settings_url) : '#'; ?>" class="lw-btn lw-btn-primary" id="lw-security-settings-btn" target="_blank" rel="noopener"<?php echo $active_security_settings_url === '' ? ' style="display: none;"' : ''; ?>>
+                                <span class="dashicons dashicons-external"></span>
+                                設定の画面を開く
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -3055,12 +3101,21 @@ function lw_ajax_install_security_plugin() {
     $upgrader = new Plugin_Upgrader($skin);
     $result = $upgrader->install($api->download_link);
 
+    // 失敗したときは、サーバーの言葉だけを返す（小窓が「インストールできませんでした（サーバーの言葉: …）」と、
+    // プラグインの画面から入れる道を出す。2026-11-28・決定#3997）
+    // 見分け方は WordPress の wp_ajax_install_plugin() と同じ。FTP の情報を求めるサーバーでは install() が null を返し、
+    // それまでの「=== false」では見分けられず「インストール完了！」と出ていた
     if (is_wp_error($result)) {
-        wp_send_json_error('インストールに失敗しました: ' . $result->get_error_message());
+        wp_send_json_error($result->get_error_message());
     }
-
-    if ($result === false) {
-        wp_send_json_error('インストールに失敗しました');
+    if (is_wp_error($skin->result)) {
+        wp_send_json_error($skin->result->get_error_message());
+    }
+    if ($skin->get_errors()->has_errors()) {
+        wp_send_json_error($skin->get_error_messages());
+    }
+    if (!$result) {
+        wp_send_json_error(__('Unable to connect to the filesystem. Please confirm your credentials.'));
     }
 
     wp_send_json_success(array(
@@ -3091,9 +3146,26 @@ function lw_ajax_activate_security_plugin() {
         wp_send_json_error('有効化に失敗しました: ' . $result->get_error_message());
     }
 
+    // SiteGuard は、有効にするとログインの URL を変える（login_ と5桁の数字）。
+    // 新しい URL は「有効にしたあとの最初の管理画面」で1回だけ知らせる作りだが、この小窓では、この直後の
+    // admin-ajax（ステップの保存）でその1回が使われ、知らせもメールも出ない（SiteGuard 1.8.11 のコード）。
+    // そこで、変わったあとの URL を返して小窓に出す（2026-11-28・決定#3997）
+    $login_url = '';
+    if ($plugin_file === 'siteguard/siteguard.php'
+        && isset($GLOBALS['siteguard_rename_login'])
+        && is_object($GLOBALS['siteguard_rename_login'])
+        && method_exists($GLOBALS['siteguard_rename_login'], 'get_login_url')) {
+        $siteguard_login_url = (string) $GLOBALS['siteguard_rename_login']->get_login_url();
+        // 変えられなかったサーバーでは wp-login.php のまま（そのときは出さない）
+        if ($siteguard_login_url !== '' && strpos($siteguard_login_url, 'wp-login.php') === false) {
+            $login_url = $siteguard_login_url;
+        }
+    }
+
     wp_send_json_success(array(
         'message' => 'プラグインを有効化しました',
-        'plugin_file' => $plugin_file
+        'plugin_file' => $plugin_file,
+        'login_url' => $login_url
     ));
 }
 
@@ -3113,7 +3185,10 @@ function lw_dashboard_security_plugins() {
             'file' => 'cloudsecure-wp-security/cloudsecure-wp.php',
             'desc' => '国産の高機能セキュリティプラグイン。ログイン保護、WAF機能、不正アクセス防止に加え、2段階認証の設定も可能です。総合的なセキュリティ対策におすすめです。',
             'recommended' => true,
-            'note' => '※一部のレンタルサーバー（特にWAF機能が標準搭載されているサーバー）では、機能が競合する場合があります。導入後に不具合が発生した場合は、サーバー側のWAF設定を確認するか、別のプラグインをお試しください。'
+            // シンプルWAF は、有効にしたときは無効で始まる（CloudSecure WP Security 1.4.19 で確かめた・2026-11-28）
+            'note' => '※はじめは無効の「シンプルWAF」を有効にすると、サーバーの WAF とぶつかることがあります。有効にしたあとで、画面が開かない・保存できないなどが起きたら、シンプルWAF を無効に戻してください。',
+            // 設定の画面（admin.php?page=…）。有効にしたあとの「設定の画面を開く」で使う
+            'settings_page' => 'cloudsecurewp'
         ),
         'siteguard' => array(
             'name' => 'SiteGuard WP Plugin',
@@ -3121,7 +3196,8 @@ function lw_dashboard_security_plugins() {
             'file' => 'siteguard/siteguard.php',
             'desc' => '日本製のセキュリティプラグイン。ログインページのURL変更、画像認証、ログインロックなど、不正ログイン対策に特化しています。',
             'recommended' => false,
-            'note' => '※ログインURLが変更されるため、変更後のURLを必ずメモしておいてください。'
+            'note' => '※ログインURLが変更されるため、変更後のURLを必ずメモしておいてください。',
+            'settings_page' => 'siteguard'
         ),
         'all-in-one-wp-security-and-firewall' => array(
             'name' => 'All In One WP Security',
@@ -3129,7 +3205,8 @@ function lw_dashboard_security_plugins() {
             'file' => 'all-in-one-wp-security-and-firewall/wp-security.php',
             'desc' => '総合的なセキュリティプラグイン。ファイアウォール、ログイン保護、データベースセキュリティなど幅広い機能を備えています。',
             'recommended' => false,
-            'note' => '※設定項目が多いため、初心者の方は基本設定のみの利用をおすすめします。'
+            'note' => '※設定項目が多いため、初心者の方は基本設定のみの利用をおすすめします。',
+            'settings_page' => 'aiowpsec'
         )
     );
 }
