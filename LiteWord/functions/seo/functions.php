@@ -589,7 +589,8 @@ function lw_guide_header( $title, $icon = 'book-alt' ) {
         </div>
         <div class="lw-guide-header-right">
             <div class="lw-voice-speed-control">
-                <label class="lw-voice-speed-label">&#x1F39A; Speed</label>
+                <?php // 2026-11-28 まで「（つまみの絵文字）Speed」。絵文字の書体が無いブラウザでは四角になった（ステップ16 の指摘 10・決定#3991） ?>
+                <label class="lw-voice-speed-label">読み上げの速さ</label>
                 <select class="lw-voice-speed-select">
                     <option value="0.5">0.5x</option>
                     <option value="0.7">0.7x</option>
@@ -614,8 +615,9 @@ function lw_voice_button( $target_id ) {
     lw_enqueue_voice_guide();
     ?>
     <button type="button" class="lw-voice-btn" data-voice-target="<?php echo esc_attr( $target_id ); ?>">
-        <span class="lw-voice-icon">&#x1F50A;</span>
-        <span class="lw-voice-label">Read</span>
+        <?php // 2026-11-28 まで「（スピーカーの絵文字）Read」。印は WordPress の線画にした。読み上げ中の札は lw-voice-guide.js の setButtonState()（ステップ16 の指摘 10） ?>
+        <span class="lw-voice-icon dashicons dashicons-controls-volumeon" aria-hidden="true"></span>
+        <span class="lw-voice-label">読み上げる</span>
     </button>
     <?php
 }

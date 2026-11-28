@@ -89,10 +89,7 @@
 
         if (currentButton) {
             currentButton.classList.remove('playing');
-            var icon = currentButton.querySelector('.lw-voice-icon');
-            var label = currentButton.querySelector('.lw-voice-label');
-            if (icon) icon.innerHTML = '\u{1F50A}';
-            if (label) label.textContent = 'Read';
+            setButtonState(currentButton, false);
             currentButton = null;
         }
 
@@ -145,10 +142,7 @@
 
         // ボタン状態を更新
         button.classList.add('playing');
-        var icon = button.querySelector('.lw-voice-icon');
-        var label = button.querySelector('.lw-voice-label');
-        if (icon) icon.innerHTML = '\u{23F9}';
-        if (label) label.textContent = 'Stop';
+        setButtonState(button, true);
 
         // 最初のチャンクを読み上げ開始
         speakNextChunk();
@@ -261,12 +255,26 @@
 
         if (currentButton) {
             currentButton.classList.remove('playing');
-            var icon = currentButton.querySelector('.lw-voice-icon');
-            var label = currentButton.querySelector('.lw-voice-label');
-            if (icon) icon.innerHTML = '\u{1F50A}';
-            if (label) label.textContent = 'Read';
+            setButtonState(currentButton, false);
             currentButton = null;
         }
+    }
+
+    /**
+     * 読み上げのボタンの印と札（読み上げる／止める）
+     * 2026-11-28 まで絵文字（スピーカー・停止）と英語（Read・Stop）で、絵文字の書体が無いブラウザでは四角になっていた。
+     * 印は WordPress の線画（dashicons）にした（ステップ16 の指摘 10・決定#3991）
+     */
+    function setButtonState(button, playing) {
+        var icon = button.querySelector('.lw-voice-icon');
+        var label = button.querySelector('.lw-voice-label');
+        if (icon) {
+            icon.innerHTML = '';
+            icon.classList.add('dashicons');
+            icon.classList.toggle('dashicons-controls-volumeon', !playing);
+            icon.classList.toggle('dashicons-controls-pause', playing);
+        }
+        if (label) label.textContent = playing ? '止める' : '読み上げる';
     }
 
     /**
@@ -278,7 +286,7 @@
 
         var label = document.createElement('label');
         label.className = 'lw-voice-speed-label';
-        label.textContent = '🎚 速度';
+        label.textContent = '読み上げの速さ';
 
         var select = document.createElement('select');
         select.className = 'lw-voice-speed-select';
