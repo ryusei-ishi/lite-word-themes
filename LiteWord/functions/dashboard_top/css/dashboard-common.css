@@ -4361,9 +4361,16 @@
 
 .lw-security-action-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 8px 16px;
+}
+
+/* 知らせの文（「プラグインをインストール中...」など）は、ボタンの段の上の1行に出す（2026-11-28）。
+   ボタンと同じ行に入れると、1280×800 で文もボタンの字も2行に折れた（第18話の撮影で見つかった） */
+.lw-security-action-row .lw-security-status {
+    flex-basis: 100%;
 }
 
 .lw-security-result p {
@@ -4450,8 +4457,15 @@
 
 .lw-security-buttons {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 8px;
     margin-left: auto;
+}
+
+/* ボタンの字は折らない（狭い画面では、ボタンごと次の行へ回る） */
+.lw-security-buttons .lw-btn {
+    white-space: nowrap;
 }
 
 .lw-btn-success {
