@@ -1173,8 +1173,8 @@ function lw_dashboard_sidebar_and_modals() {
                     <p class="lw-extension-confirm-message" id="lw-extension-confirm-message">
                         この機能を使用するには、LiteWordの拡張機能を有効にする必要があります。
                     </p>
-                    <p class="lw-extension-confirm-sub">
-                        有効にしますか？
+                    <p class="lw-extension-confirm-sub" id="lw-extension-confirm-sub">
+                        有効にすると、設定の画面が新しいタブで開きます。
                     </p>
                 </div>
                 <div class="lw-form-actions">

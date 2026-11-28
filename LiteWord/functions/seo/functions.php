@@ -26,7 +26,7 @@ function lw_enqueue_voice_guide() {
 function lw_voice_help_button( $target_id ) {
     lw_enqueue_voice_guide();
     ?>
-    <button type="button" class="lw-voice-help-btn" data-voice-target="<?php echo esc_attr( $target_id ); ?>" title="Click to hear explanation" onclick="console.log('Inline click!'); return true;">
+    <button type="button" class="lw-voice-help-btn" data-voice-target="<?php echo esc_attr( $target_id ); ?>" title="説明を声で聞く">
         <span class="dashicons dashicons-editor-help" style="pointer-events: none;"></span>
     </button>
     <style>

@@ -127,8 +127,11 @@ if(is_admin()){
     }
 
     //input_select（編集エディター用）
+    // $show_empty … 先頭に値が空の行（$placeholder か $df の文字）を出すか。
+    //   false にすると出さない（Lw SEO基本設定は、はじめの値の行と同じ文字の行が2つ並んでいたため・2026-11-28）。
+    //   ほかの画面は今までどおり true（省略）。
     function Lw_opt_select( $opt_name = "", $options = [], $placeholder = "",
-                            $class = "", $df = "未選択" ) {
+                            $class = "", $df = "未選択", $show_empty = true ) {
 
         /* ---------- 1) 現在値を取得 ---------- */
         $opt_val = get_option( $opt_name, '' );
@@ -160,9 +163,11 @@ if(is_admin()){
 
         lw_settings_nonce_field();
         $html  = '<select name="' . esc_attr( $opt_name ) . '" class="' . esc_attr( $class ) . '">' . "\n";
-        $placeholder_text = $placeholder ?: $df;
-        $html .= '  <option value=""' . ( $selected === '' ? ' selected' : '' ) . '>'
-            . esc_html( $placeholder_text ) . "</option>\n";
+        if ( $show_empty ) {
+            $placeholder_text = $placeholder ?: $df;
+            $html .= '  <option value=""' . ( $selected === '' ? ' selected' : '' ) . '>'
+                . esc_html( $placeholder_text ) . "</option>\n";
+        }
 
         foreach ( $options as $key => $label ) {
             $key_esc   = esc_attr( $key );

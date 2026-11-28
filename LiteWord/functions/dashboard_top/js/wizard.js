@@ -721,7 +721,8 @@
             $('.lw-wizard-step-wrapper[data-step="13"] .lw-wizard-step, .lw-wizard-step-wrapper[data-step="14"] .lw-wizard-step, .lw-wizard-step-wrapper[data-step="16"] .lw-wizard-step').on('click', function(e) {
                 if (!lwWizard.extensions.seo) {
                     e.preventDefault();
-                    self.showConfirm('seo', $(this).attr('href'));
+                    // 小窓の文に、押したステップの名前（SEO設定・各ページSEO設定・アクセス解析設定）を入れる
+                    self.showConfirm('seo', $(this).attr('href'), $(this).find('.lw-step-title').text().trim());
                 }
             });
 
@@ -741,18 +742,26 @@
             });
         },
 
-        showConfirm: function(type, url) {
+        showConfirm: function(type, url, stepTitle) {
             this.pendingType = type;
             this.pendingUrl = url;
 
+            // 2026-11-28 まで、上の文と下の「有効にしますか？」が同じことを2回聞いていた（ステップ13 の指摘 5）。
+            // 上は何をするか、下は押すと何が起きるか（設定の画面が新しいタブで開く＝enableExtension）を書く。
+            // SEO はステップ13・14・16 で同じ小窓を使うので、押したステップの名前を入れる（ステップ13 は「SEO設定」）。
             let message = '';
+            let sub = '';
             if (type === 'seo') {
-                message = 'SEO関係のLiteWord独自の機能を有効にしますか？';
+                const name = stepTitle || 'SEO設定';
+                message = name + 'の画面を使うには、LiteWord の SEO の機能を有効にします。';
+                sub = '有効にすると、' + name + 'の画面が新しいタブで開きます。';
             } else if (type === 'mailForm') {
-                message = 'お問い合わせフォームのLiteWord独自の機能を有効にしますか？';
+                message = 'お問い合わせフォームの設定を使うには、LiteWord のお問い合わせフォームの機能を有効にします。';
+                sub = '有効にすると、お問い合わせフォームの設定の画面が新しいタブで開きます。';
             }
 
             $('#lw-extension-confirm-message').text(message);
+            $('#lw-extension-confirm-sub').text(sub);
             Modal.open('lw-extension-confirm-modal');
         },
 

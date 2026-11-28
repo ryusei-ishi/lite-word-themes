@@ -402,13 +402,15 @@
 }
 .lw_seo_base_setting .lw_seo_base_setting_form_in .title_tag select:nth-of-type(1),
 .lw_seo_base_setting .lw_seo_base_setting_form_in .title_tag select:nth-of-type(3) {
-  width: calc(50% - 28px);
+  width: calc(50% - 44px);
 }
+/* 区切りの欄。2026-11-28 まで ▼ を消していて、選べる欄に見えなかった（ステップ13 の指摘 6） */
 .lw_seo_base_setting .lw_seo_base_setting_form_in .title_tag select:nth-of-type(2) {
-  width: 56px;
+  width: 72px;
   text-align: center;
-  padding-right: 16px;
-  background-image: none;
+  padding-left: 12px;
+  padding-right: 30px;
+  background-position: right 10px center;
   flex-shrink: 0;
 }
 
@@ -441,6 +443,39 @@
 .lw_seo_base_setting .lw_seo_base_setting_form_in textarea {
   resize: vertical;
   min-height: 100px;
+}
+
+/* 欄の説明と字数（2026-11-28 ステップ13 の指摘 1） */
+.lw_seo_base_setting .lw_seo_base_setting_form_in .lw-seo-field-note {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #475569;
+}
+.lw_seo_base_setting .lw_seo_base_setting_form_in .lw-seo-char-count {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #64748b;
+  text-align: right;
+}
+
+/* 保存したあとの知らせ（指摘 2）。押した区切りへ戻ったとき、管理バーの下に隠れないようにする
+   .notice にしない（assets/css/admin.css が、この画面の .notice を隠す） */
+.lw_seo_base_setting .lw_seo_base_setting_form_in {
+  scroll-margin-top: 48px;
+}
+.lw_seo_base_setting .lw_seo_base_setting_form_in .lw-seo-saved-notice {
+  margin: 0 0 20px;
+  padding: 10px 14px;
+  background: #ecf7ed;
+  border-left: 4px solid #46b450;
+  border-radius: 8px;
+}
+.lw_seo_base_setting .lw_seo_base_setting_form_in .lw-seo-saved-notice p {
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  color: #1e3a5f;
 }
 
 /* プレビュー表示 */
