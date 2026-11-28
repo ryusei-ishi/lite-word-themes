@@ -125,6 +125,7 @@
   margin-bottom: 16px;
   padding: 16px;
   width: 100%;
+  box-sizing: border-box; /* 左右の padding と左の線のぶん、画面が横に 17px はみ出していた（2026-11-28 ステップ14 の指摘 5） */
   overflow-x: scroll;
   background: #fff;
   border-left: 5px solid var(--color-main);
