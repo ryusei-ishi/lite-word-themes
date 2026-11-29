@@ -288,8 +288,10 @@
   -webkit-appearance: none;
   appearance: none;
 }
-.lw_member_register.ptn_3 .submit:hover {
-  opacity: 0.85;
+@media (hover: hover) {
+  .lw_member_register.ptn_3 .submit:hover {
+    opacity: 0.85;
+  }
 }
 .lw_member_register.ptn_3 .submit:active {
   transform: translateY(1px);
@@ -313,6 +315,8 @@
   text-underline-offset: 3px;
   transition: color 0.2s;
 }
-.lw_member_register.ptn_3 .link:hover {
-  color: var(--member-accent);
+@media (hover: hover) {
+  .lw_member_register.ptn_3 .link:hover {
+    color: var(--member-accent);
+  }
 }
