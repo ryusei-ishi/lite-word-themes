@@ -11,7 +11,8 @@
     @media (max-width: 600px) {
         margin-left: calc((100% - 100vw) / 2);
         width: 100vw;
-        overflow: scroll;
+        overflow-x: auto;
+        overflow-y: hidden;
     }
     .this_wrap {
         width: 100%;
