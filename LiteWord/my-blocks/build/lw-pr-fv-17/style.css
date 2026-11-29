@@ -135,15 +135,6 @@
     top: 100%;
     padding: 1em 0;
   }
-  .lw-pr-fv-17 .lw_breadcrumb li {
-    color: var(--bc-color-sp, var(--color-black));
-  }
-  .lw-pr-fv-17 .lw_breadcrumb li:has( + li)::after {
-    background: var(--bc-color-sp, var(--color-main));
-  }
-  .lw-pr-fv-17 .lw_breadcrumb li a {
-    color: var(--bc-color-sp, var(--color-main));
-  }
 }
 
 @media (max-width: 500px) {
@@ -180,6 +171,18 @@
   height: 1em;
   width: auto;
   fill: currentColor;
+}
+
+@media (max-width: 800px) {
+  .lw-pr-fv-17 .lw_breadcrumb li {
+    color: var(--bc-color-sp, var(--bc-color-pc, var(--color-black)));
+  }
+  .lw-pr-fv-17 .lw_breadcrumb li:has( + li)::after {
+    background: var(--bc-color-sp, var(--bc-color-pc, var(--color-main)));
+  }
+  .lw-pr-fv-17 .lw_breadcrumb li a {
+    color: var(--bc-color-sp, var(--bc-color-pc, var(--color-main)));
+  }
 }
 
 .lw-pr-fv-17 + h2,

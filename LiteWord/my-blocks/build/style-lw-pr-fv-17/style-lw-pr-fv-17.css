@@ -121,17 +121,6 @@
     bottom: initial;
     top: 100%;
     padding: 1em 0;
-    /* 🚨 スマホではパンくずがFVの外（下）に出る。PCで白にしていると背景に溶けて読めないので、
-       スマホだけ別の色を指定できるようにしてある。指定が無ければPCの指定→従来の値の順で落ちる。 */
-  }
-  .lw-pr-fv-17 .lw_breadcrumb li {
-    color: var(--bc-color-sp, var(--color-black));
-  }
-  .lw-pr-fv-17 .lw_breadcrumb li:has(+ li)::after {
-    background: var(--bc-color-sp, var(--color-main));
-  }
-  .lw-pr-fv-17 .lw_breadcrumb li a {
-    color: var(--bc-color-sp, var(--color-main));
   }
 }
 @media (max-width: 500px) {
@@ -167,6 +156,20 @@
   width: auto;
   /* 家アイコンはリンクの文字色に合わせる（指定が無ければ従来と同じ --color-main になる） */
   fill: currentColor;
+}
+@media (max-width: 800px) {
+  .lw-pr-fv-17 .lw_breadcrumb li {
+    /* 🚨 スマホではパンくずがFVの外（下）に出る。PCで白にしていると背景に溶けて読めないので、
+       スマホだけ別の色を指定できるようにしてある。指定が無ければPCの指定→従来の値の順で落ちる。
+       上の li と同じ強さなので、li より後ろに置く（前に置くと li の指定が勝ち、スマホの色が効かない・2026-11-29）。 */
+    color: var(--bc-color-sp, var(--bc-color-pc, var(--color-black)));
+  }
+  .lw-pr-fv-17 .lw_breadcrumb li:has(+ li)::after {
+    background: var(--bc-color-sp, var(--bc-color-pc, var(--color-main)));
+  }
+  .lw-pr-fv-17 .lw_breadcrumb li a {
+    color: var(--bc-color-sp, var(--bc-color-pc, var(--color-main)));
+  }
 }
 .lw-pr-fv-17 + h2,
 .lw-pr-fv-17 + h3,
