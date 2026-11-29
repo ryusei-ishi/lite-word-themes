@@ -111,13 +111,21 @@ function lw_build_document_title_raw( $title ) {
 	if ( is_singular() ) {
 		$base = get_post_meta( get_queried_object_id(), 'seo_title', true );
 		if ( $base !== '' ) {
+			/* 区切り文字とサイトタイトルを出すかは、下の 2) と同じ設定を使う（2.7.1）。
+			 * 固定ページは「固定ページ」の設定（保存していなければ「|」）、それ以外は「投稿ページ」の設定（保存していなければ「-」）。
+			 * 2.7.0 までは固定ページも投稿ページの設定を見ていて、保存していないときの区切りも「|」だったので、
+			 * 個別の SEO タイトルを入れたかどうかで、題の区切りが変わっていた */
+			if ( is_singular( 'page' ) ) {
+				$sub_key = get_option( 'lw_page_title_sub', 'site_title' );
+				$sep     = get_option( 'lw_page_title_sep', '|' ) ?: '|';
+			} else {
+				$sub_key = get_option( 'lw_post_title_sub', 'site_title' );
+				$sep     = get_option( 'lw_post_title_sep', '-' ) ?: '-';
+			}
 			/* サブが'none'の場合はベースタイトルのみを返す */
-			$sub_key = get_option( 'lw_post_title_sub', 'site_title' );
 			if ( $sub_key === 'none' ) {
 				return $base;
 			}
-			/* 区切り文字：投稿ページ用 sep 設定（未登録なら |） */
-			$sep = get_option( 'lw_post_title_sep', '|' ) ?: '|';
 			return lw_append_site_title( $base, $sep );
 		}
 	}
