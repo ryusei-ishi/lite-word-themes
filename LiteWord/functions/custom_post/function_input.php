@@ -131,7 +131,8 @@ function Lw_input_select($value_id = "", $options = array(), $class = "", $place
         }
     } else {
         // プレースホルダーが指定されていない場合のデフォルトテキスト
-        if (!array_key_exists('', $options) && !array_key_exists(null, $options) && ($selected === '' || $selected === null)) {
+        // 配列のキーの null は '' になるので、'' を確かめれば足りる（2.7.0 までは array_key_exists(null, …) も見ていて、PHP 8.5 で非推奨の注意が出た）
+        if (!array_key_exists('', $options) && ($selected === '' || $selected === null)) {
             $output .= "<option value=''>未選択</option>";
         }
     }
