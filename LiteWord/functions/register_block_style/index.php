@@ -376,13 +376,13 @@ register_block_style(
             .is-style-image_w_100_sp_none:not(.block-editor-block-list__block) + .last_content{
                 display: none;
             }
-            /* ⚠️ 「..」はセレクタとして壊れていて、ブラウザは下の2つのルールを丸ごと読み飛ばす（以前から）。
-                  直すと編集画面の見た目が変わるので、入れ子を外すときも壊れたまま残した（issue-log 2026-09-16） */
-            .is-style-image_w_100_sp_none..block-editor-block-list__block{
+            /* 編集画面の中だけ、幅を100%にする。2.7.0 までは「..」（ドットが2つ）でセレクタが壊れていて、
+               ブラウザが下の2つのルールを丸ごと読み飛ばし、編集画面で効いていなかった（issue 2026-09-16・2.7.1 で直した） */
+            .is-style-image_w_100_sp_none.block-editor-block-list__block{
                 width: 100% !important;
                 max-width: 100% !important;
             }
-            .is-style-image_w_100_sp_none..block-editor-block-list__block .components-resizable-box__container{
+            .is-style-image_w_100_sp_none.block-editor-block-list__block .components-resizable-box__container{
                 max-width: 100% !important;
             }
             .is-style-image_w_100_sp_none img{
