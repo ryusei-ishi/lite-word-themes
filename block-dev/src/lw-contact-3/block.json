@@ -3,7 +3,7 @@
 	"apiVersion": 3,
 	"name": "wdl/lw-contact-3",
 	"version": "1.0.0",
-	"title": "お問合わせフォーム 03（ワンカラム・シンプル）",
+	"title": "お問い合わせフォーム 03（ワンカラム・シンプル）",
 	"category": "lw-contact",
 	"icon": "email",
 	"aiHint": {
