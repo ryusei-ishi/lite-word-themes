@@ -346,6 +346,9 @@ registerBlockType(metadata.name, {
 							max={ 1 }
 							step={ 0.01 }
 						/>
+						<p style={ { marginTop: "12px", fontSize: "12px", lineHeight: 1.7, color: "#757575" } }>
+							背景画像があると隠れます。濃くするには、「背景設定」の透明度を下げてください。
+						</p>
 					</PanelBody>
 
 					{/* 文字色 */}
