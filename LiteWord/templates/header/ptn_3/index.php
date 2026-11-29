@@ -18,12 +18,13 @@ $header_all_bg_color = get_theme_mod('header_ptn_3_set_all_bg_color', 'var(--col
                     "df_logo_switch" => "logo_img",
                     "df_logo_text_color" => "#fff",
                     "df_logo_text_font" => "mincho",
+                    // ロゴの初めの大きさ（パソコン30・タブレット28・スマホ24）。2.7.0 までは 30・34・38 で、狭い画面ほど大きかった
                     "df_logo_text_size_pc" => "30",
-                    "df_logo_text_size_tb" => "34",
-                    "df_logo_text_size_sp" => "38",
+                    "df_logo_text_size_tb" => "28",
+                    "df_logo_text_size_sp" => "24",
                     "df_logo_img_size_pc" => "30",
-                    "df_logo_img_size_tb" => "34",
-                    "df_logo_img_size_sp" => "38",
+                    "df_logo_img_size_tb" => "28",
+                    "df_logo_img_size_sp" => "24",
                 ]
             ); ?>
         </div>
