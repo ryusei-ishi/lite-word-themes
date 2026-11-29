@@ -126,13 +126,6 @@
 <div class="wp-block-wdl-lw-space-1 lw_space_1"><div class="pc" style="height:40px"></div><div class="tb" style="height:32px"></div><div class="sp" style="height:20px"></div></div>
 <!-- /wp:wdl/lw-space-1 -->
 
-<!-- wp:wdl/paid-block-cta-3 {"mainTitle":"まずは初回体験から","leadText":"初回体験 60分 5,500円<br>10:00〜19:00（最終受付18:00）／定休日 水曜・第3日曜","listItem1":"完全予約制","listItem2":"完全個室","listItem3":"女性専用","phoneNumber":"042-000-0000","imageUrl":"https://liteword-assets.bigi-ishikawa.workers.dev/t/esthe/card_herb.webp","bgColor":"#f6efec","bdColor":"var(--color-main)","tapTelText":"タップで電話がかけられます"} -->
-<div class="wp-block-wdl-paid-block-cta-3 paid-block-cta-3"><a class="this_wrap" href="tel:042-000-0000" style="background-color:#f6efec;border-color:var(--color-main)"><div class="text_in"><h2 class="title">まずは初回体験から</h2><p>初回体験 60分 5,500円<br>10:00〜19:00（最終受付18:00）／定休日 水曜・第3日曜</p><ul><li><span>完全予約制</span></li><li><span>完全個室</span></li><li><span>女性専用</span></li></ul><div class="tel"><span data-lw_font_set="Montserrat" style="font-weight:">042-000-0000</span></div></div><div class="image"><img src="https://liteword-assets.bigi-ishikawa.workers.dev/t/esthe/card_herb.webp" alt="CTA画像" class="object_fit_cover object_position_center"/></div></a><div class="tap_tel"><p>タップで電話がかけられます</p></div><style>
-                        @container (max-width: 700px) {
-                            .paid-block-cta-3 .this_wrap h2.title  {
-                                background-color: var(--color-main) !important;
-                            }
-                        }
-                    
-                    </style></div>
-<!-- /wp:wdl/paid-block-cta-3 -->
+<!-- wp:wdl/cta-2 {"mailUrl":"#","backgroundImage":"https://liteword-assets.bigi-ishikawa.workers.dev/t/esthe/card_herb.webp","filterColor":"rgba(18,20,22,0.62)","buttonBackgroundColor":"var(\u002d\u002dcolor-main)"} -->
+<div class="wp-block-wdl-cta-2"><div class="cta-2" style="background-image:url(https://liteword-assets.bigi-ishikawa.workers.dev/t/esthe/card_herb.webp)"><div class="cta-2__wrap"><h2 class="title">まずは初回体験から</h2><p class="address">初回体験 60分 5,500円<br>完全予約制・完全個室・女性専用</p><nav><a href="tel:042-000-0000" class="tel" data-lw_font_set="Roboto"><div class="no"><div class="small">TEL:</div><div class="big">042-000-0000</div></div><p class="tel_text">（10:00〜19:00（最終受付18:00）／定休日 水曜・第3日曜）</p></a><a href="#" class="mail" style="background-color:var(--color-main);color:#ffffff"><div class="icon" style="fill:#ffffff"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M64 112c-8.8 0-16 7.2-16 16l0 22.1L220.5 291.7c20.7 17 50.4 17 71.1 0L464 150.1l0-22.1c0-8.8-7.2-16-16-16L64 112zM48 212.2L48 384c0 8.8 7.2 16 16 16l384 0c8.8 0 16-7.2 16-16l0-171.8L322 328.8c-38.4 31.5-93.7 31.5-132 0L48 212.2zM0 128C0 92.7 28.7 64 64 64l384 0c35.3 0 64 28.7 64 64l0 256c0 35.3-28.7 64-64 64L64 448c-35.3 0-64-28.7-64-64L0 128z"/></svg></div><div class="mail_text">メールでのお問い合わせ</div></a></nav></div><div class="bg_filter" style="background-color:rgba(18,20,22,0.62)"></div></div></div>
+<!-- /wp:wdl/cta-2 -->
