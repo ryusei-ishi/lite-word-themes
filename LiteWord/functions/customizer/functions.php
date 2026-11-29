@@ -535,9 +535,16 @@ function lw_side_follow_sns_render_icons($set_id, $number_of_items, $show_label 
         if(empty($icon) || $icon === "none" || empty($link)){
             continue;
         }
+        // 行き先はフッターの SNS と同じ形にする（lw_sns_link_href()・2.7.1）。前は esc_url() だけで、
+        // メールの印にメールアドレスだけを入れると「http://info@…」になって開かず、line:// などは空の行き先になっていた。
+        // 出せない行き先（javascript: など）の印は、行き先が無いのと同じなので出さない
+        $href = lw_sns_link_href($icon, $link);
+        if($href === ""){
+            continue;
+        }
         ?>
         <li>
-            <a href="<?=esc_url($link)?>" <?=new_tab()?>>
+            <a href="<?=$href?>" <?=new_tab()?>>
                 <?php get_template_part('assets/image/icon/'.$icon); ?>
                 <?php if($show_label && !empty($labels[$icon])): ?>
                 <span class="side_follow_sns__label"><?=esc_html($labels[$icon])?></span>
