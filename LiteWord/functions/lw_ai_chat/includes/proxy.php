@@ -158,39 +158,96 @@ function lw_ai_chat_proxy($request) {
         }
     }
 
-    // 自前キーモード判定
+    // 自前キーモード判定（キーが空のときは lw_ai_chat_use_own_key() が false を返し、公式サーバーに戻している・helpers.php）
     $use_own = lw_ai_chat_use_own_key();
     $own_api_key = $use_own ? LW_AI_Generator_Admin_Settings::get_api_key() : '';
-
-    // キー設定がONなのにキーが空 → 自動で公式モードにフォールバック
-    if ($use_own && empty($own_api_key)) {
-        update_option('lw_ai_chat_use_own_key', '0', false);
-        $own_api_key = '';
-    }
+    $own_error   = null;
 
     if (!empty($own_api_key)) {
         $answer = lw_ai_chat_call_gemini_local($own_api_key, $question, $history, $site_settings, $category);
 
-        // Gemini APIエラー時は公式サーバーにフォールバック
+        // Gemini APIエラー時は公式サーバーにフォールバック（そのことを画面に1行添える。黙って切り替えない）
         if (is_wp_error($answer)) {
-            $answer = lw_ai_chat_call_remote($question, $history, $honeypot);
+            $own_error = $answer;
+            $answer    = lw_ai_chat_call_remote($question, $history, $honeypot);
         }
     } else {
         $answer = lw_ai_chat_call_remote($question, $history, $honeypot);
     }
 
     if (is_wp_error($answer)) {
+        if ($own_error) {
+            // 公式サーバーでも答えられなかったとき。自分のキーで答えられなかった理由も一緒に出す
+            return new WP_Error(
+                $answer->get_error_code(),
+                $answer->get_error_message(),
+                array_merge((array) $answer->get_error_data(), lw_ai_chat_own_key_notice($own_error, false))
+            );
+        }
         return $answer;
     }
 
-    // ローカルDBに保存
+    // ローカルDBに保存（添える1行は入れない）
     if (!empty($answer)) {
         lw_ai_chat_save_local($user_id, $question, $answer);
     }
 
-    return [
+    $result = [
         'answer'     => $answer,
         'is_premium' => lw_ai_chat_is_premium(),
+    ];
+    if ($own_error) {
+        $result = array_merge($result, lw_ai_chat_own_key_notice($own_error, true));
+    }
+    return $result;
+}
+
+/**
+ * 自分のキー（AI Studio）で答えられなかったときに、画面に添える1行
+ *
+ * 公式サーバーで答えたことを黙っていると、自分のキーが使えていないことに気づけない。
+ * 理由は短く出す（キーの値や、AI Studio が返す英語の文はそのまま出さない）。
+ *
+ * @param WP_Error $error    lw_ai_chat_call_gemini_local() が返したエラー
+ * @param bool     $answered 公式サーバーで答えられたか
+ * @return array 'notice' … 画面に出す1行 ／ 'fallback' … キーが無効で、公式サーバーに戻したときだけ true
+ */
+function lw_ai_chat_own_key_notice($error, $answered) {
+    $data   = (array) $error->get_error_data();
+    $status = isset($data['status']) ? (int) $data['status'] : 0;
+
+    switch ($error->get_error_code()) {
+        case 'invalid_api_key':
+            $reason = 'キーが無効です';
+            break;
+        case 'gemini_rate_limit':
+            $reason = '利用の上限に達しました';
+            break;
+        case 'api_error':
+            $reason = '通信できませんでした';
+            break;
+        case 'no_manual':
+            $reason = 'マニュアルを読み込めませんでした';
+            break;
+        default:
+            if ($status === 404) {
+                $reason = '選んだモデルが見つかりません';
+            } else {
+                $reason = $status ? 'エラー番号 ' . $status : '原因が分かりませんでした';
+            }
+    }
+
+    $fallback = !empty($data['fallback']);   // gemini.php が、今のユーザーを公式サーバーに戻した
+
+    $notice  = 'AI Studioのキーでエラーになりました（' . $reason . '）。';
+    $notice .= $answered ? '今回は公式サーバーで答えました。' : '公式サーバーでも答えられませんでした。';
+    if ($fallback) {
+        $notice .= '次からも公式サーバーで答えます。';
+    }
+
+    return [
+        'notice'   => $notice,
+        'fallback' => $fallback,
     ];
 }
 

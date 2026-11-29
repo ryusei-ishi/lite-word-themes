@@ -6,6 +6,7 @@
   var CONSENT_URL = lwAiChat.consentUrl;
   var HISTORY_URL = lwAiChat.historyUrl;
   var NONCE = lwAiChat.nonce;
+  var NONCE_URL = lwAiChat.nonceUrl;
   var AVATAR_URL = lwAiChat.avatarUrl;
   var HAS_CONSENT = lwAiChat.hasConsent;
   var HAS_OWN_KEY = lwAiChat.hasOwnKey;
@@ -13,6 +14,63 @@
   var MODE_URL = lwAiChat.modeUrl;
   var DAILY_LIMIT = parseInt(lwAiChat.dailyLimit) || 3;
   var chatCategory = 'general'; // auto-detected per question
+
+  // REST の呼び出しは全部 restFetch() を通す（X-WP-Nonce はここで付ける）。
+  // nonce は画面を開いたときのものなので、そのあとにログインし直した・期限が切れた、で古くなると、
+  // WordPress は 403 の rest_cookie_invalid_nonce（「Cookie チェック失敗」）を返す。
+  // そのときは WordPress 本体の admin-ajax.php?action=rest-nonce で取り直して、1回だけ送り直す。
+  // 取り直せない（ログアウトしている）ときは、再読み込みを頼む応答を返す（呼び出し側はいつもどおり json() で読む）。
+  var nonceRefreshing = null;
+
+  function refreshNonce() {
+    if (!nonceRefreshing) {
+      nonceRefreshing = fetch(NONCE_URL, { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (t) {
+          t = (t || '').trim();
+          if (!/^[A-Za-z0-9]+$/.test(t)) return false; // ログアウトしていると「0」が返る
+          NONCE = t;
+          return true;
+        })
+        .catch(function () { return false; })
+        .then(function (ok) { nonceRefreshing = null; return ok; });
+    }
+    return nonceRefreshing;
+  }
+
+  function isNonceError(r) {
+    if (r.status !== 403) return Promise.resolve(false);
+    return r.clone().json()
+      .then(function (body) { return !!body && body.code === 'rest_cookie_invalid_nonce'; })
+      .catch(function () { return false; });
+  }
+
+  function reloadResponse() {
+    return new Response(JSON.stringify({
+      code: 'lw_ai_chat_reload',
+      message: 'ログインの確認ができませんでした。ページを再読み込みしてください。',
+      data: { status: 403 }
+    }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+  }
+
+  function restFetch(url, options) {
+    var send = function () {
+      var opts = Object.assign({}, options || {});
+      opts.headers = Object.assign({}, opts.headers || {}, { 'X-WP-Nonce': NONCE });
+      return fetch(url, opts);
+    };
+    return send().then(function (r) {
+      return isNonceError(r).then(function (stale) {
+        if (!stale) return r;
+        return refreshNonce().then(function (ok) {
+          if (!ok) return reloadResponse();
+          return send().then(function (r2) {
+            return isNonceError(r2).then(function (still) { return still ? reloadResponse() : r2; });
+          });
+        });
+      });
+    });
+  }
 
   function showNewReplyIndicator(targetRow) {
     if (!targetRow) return;
@@ -265,11 +323,10 @@
         agreeBtn.disabled = true;
         agreeBtn.textContent = '処理中...';
 
-        fetch(CONSENT_URL, {
+        restFetch(CONSENT_URL, {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
-            'X-WP-Nonce': NONCE
+            'Content-Type': 'application/json'
           },
           body: JSON.stringify({ agreed: true })
         })
@@ -281,6 +338,10 @@
             if (bodyEl) bodyEl.style.display = 'block';
             var input = document.getElementById('lw-ai-chat-input');
             if (input) input.focus();
+          } else {
+            agreeBtn.disabled = false;
+            agreeBtn.textContent = '同意して使ってみる！';
+            if (data.message) alert(data.message);
           }
         })
         .catch(function () {
@@ -344,9 +405,9 @@
         this.style.opacity = '0.6';
         this.style.pointerEvents = 'none';
 
-        fetch(MODE_URL, {
+        restFetch(MODE_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': NONCE },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ mode: mode })
         })
         .then(function (r) { return r.json(); })
@@ -371,9 +432,9 @@
     if (modelSelect) {
       modelSelect.addEventListener('change', function () {
         var model = this.value;
-        fetch(lwAiChat.modelUrl, {
+        restFetch(lwAiChat.modelUrl, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': NONCE },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ model: model })
         })
         .then(function (r) { return r.json(); })
@@ -382,6 +443,8 @@
             var label = model === 'pro' ? '🧠 Pro（高性能）' : '⚡ Flash（高速）';
             addMessage('AIモデルを **' + label + '** に切り替えたにゃ！', false);
             addToStorage('AIモデルを ' + label + ' に切り替えたにゃ！', false);
+          } else if (data.code) {
+            addMessage(data.message || 'エラーが発生しました。', false);
           }
         });
       });
@@ -685,9 +748,7 @@
     var el = document.getElementById('lw-ai-chat-usage-text');
     if (!el || !lwAiChat.usageUrl) return;
 
-    fetch(lwAiChat.usageUrl, {
-      headers: { 'X-WP-Nonce': NONCE }
-    })
+    restFetch(lwAiChat.usageUrl)
     .then(function (r) { return r.json(); })
     .then(function (data) {
       if (!data.success || !data.stats) {
@@ -714,9 +775,7 @@
 
   function loadSiteSettings() {
     if (!lwAiChat.settingsApiUrl) return;
-    fetch(lwAiChat.settingsApiUrl, {
-      headers: { 'X-WP-Nonce': NONCE }
-    })
+    restFetch(lwAiChat.settingsApiUrl)
     .then(function (r) { return r.json(); })
     .then(function (data) {
       cachedSiteSettings = data;
@@ -726,9 +785,7 @@
 
   function loadHistory(callback) {
     console.log('[LW AI Chat] 履歴取得開始:', HISTORY_URL);
-    fetch(HISTORY_URL + '?limit=10', {
-      headers: { 'X-WP-Nonce': NONCE }
-    })
+    restFetch(HISTORY_URL + '?limit=10')
     .then(function (r) {
       console.log('[LW AI Chat] 履歴レスポンス:', r.status);
       return r.json();
@@ -920,11 +977,10 @@
 
     var loadingEl = addLoading();
 
-    fetch(API_URL, {
+    restFetch(API_URL, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        'X-WP-Nonce': NONCE
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify({
         question: question,
@@ -938,19 +994,21 @@
     .then(function (data) {
       if (loadingEl) loadingEl.remove();
 
+      // 自分のキー（AI Studio）で答えられなかったときの1行（proxy.php の lw_ai_chat_own_key_notice()）
+      var info = data.code ? (data.data || {}) : data;
+      var notice = info.notice || '';
+      // キーが無効で、サーバー側で公式サーバーに戻したとき
+      if (info.fallback) USE_OWN_KEY = false;
+
       if (data.code) {
         var errMsg = data.message || 'エラーが発生しました。もう一度お試しください。';
-        // フォールバック通知（APIキー無効等でモードがリセットされた場合）
-        if (data.data && data.data.fallback) {
-          errMsg += '\nページを再読み込みすると公式サーバーモードに切り替わります。';
-          USE_OWN_KEY = false;
-        }
-        addMessage(errMsg, false);
+        addMessage(notice ? notice + '\n' + errMsg : errMsg, false);
         return;
       }
 
       var answer = data.answer || 'エラーが発生しました。';
-      var answerRow = addMessage(answer, false);
+      // 1行は画面に出すだけ（履歴と、次の質問に渡す回答には入れない）
+      var answerRow = addMessage(notice ? notice + '\n\n' + answer : answer, false);
       addToStorage(answer, false);
       // 新着インジケーター表示
       showNewReplyIndicator(answerRow);
@@ -1083,11 +1141,10 @@
 
     var generateUrl = lwAiChat.generatePageUrl || (lwAiChat.apiUrl.replace('/ai-chat', '').replace('liteword/v1', 'lw-ai-generator/v1') + '/generate-page');
 
-    fetch(generateUrl, {
+    restFetch(generateUrl, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        'X-WP-Nonce': NONCE
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify({
         prompt: action.prompt,

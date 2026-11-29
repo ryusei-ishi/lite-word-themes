@@ -25,6 +25,8 @@ function lw_ai_chat_enqueue_assets($hook) {
         'modeUrl'        => rest_url('liteword/v1/ai-chat-mode'),
         'settingsUrl'    => admin_url('options-general.php?page=lw-ai-generator-settings'),
         'nonce'          => wp_create_nonce('wp_rest'),
+        // nonce が古くなったときの取り直し先（WordPress 本体。ログアウトしていると「0」が返る）
+        'nonceUrl'       => admin_url('admin-ajax.php?action=rest-nonce'),
         'avatarUrl'      => LW_AI_CHAT_URL . 'img/neko-bot.svg',
         'hasConsent'     => get_user_meta($user->ID, 'lw_ai_chat_consent', true) === '1',
         'isPremium'      => lw_ai_chat_is_premium(),

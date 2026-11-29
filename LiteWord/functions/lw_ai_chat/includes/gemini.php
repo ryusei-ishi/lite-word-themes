@@ -86,7 +86,8 @@ function lw_ai_chat_call_gemini_local($api_key, $question, $history, $site_setti
         $gemini_msg = $body['error']['message'] ?? '';
 
         if ($http_code === 400 || $http_code === 403) {
-            update_option('lw_ai_chat_use_own_key', '0', false);
+            // モードはユーザーごと（user_meta）に持っているので、今のユーザーを公式サーバーに戻す
+            update_user_meta(get_current_user_id(), 'lw_ai_chat_use_own_key', '0');
             return new WP_Error('invalid_api_key',
                 'AI Studioのキーが無効です。設定を確認してください。公式サーバーに切り替えました。',
                 ['status' => 403, 'fallback' => true]
