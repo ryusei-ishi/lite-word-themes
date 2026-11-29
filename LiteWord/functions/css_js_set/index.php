@@ -2,8 +2,8 @@
 if (!defined('ABSPATH')) exit;
 // CSSとJSバージョン
 function css_version() {
-    // 現在のテーマの情報を取得
-    $theme = wp_get_theme();
+    // 親テーマ（LiteWord）の情報を取得（子テーマを使っているサイトでも、親テーマを更新したら読み直させる）
+    $theme = wp_get_theme( get_template() );
     // テーマのバージョンを取得し、URLパラメータ形式で返す
     return "?v=" . $theme->get('Version');
 }
