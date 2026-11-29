@@ -7,6 +7,22 @@
 if (!defined('ABSPATH')) exit;
 
 /**
+ * テンプレートの見本を開いてよい要求か（挿入画面と同じ確かめ：固定ページを編集できる人と、見本の nonce）
+ *
+ * 見本の本体（lw_handle_template_preview_page()）と同じ条件。init の段でも同じ確かめをしてから、
+ * プレミアムのブロックを先に登録する（2026-11-29）。
+ *
+ * @return bool
+ */
+function lw_template_preview_request_is_allowed() {
+    if (!current_user_can('edit_pages')) {
+        return false;
+    }
+    $nonce = isset($_GET['_wpnonce']) ? sanitize_text_field(wp_unslash($_GET['_wpnonce'])) : '';
+    return $nonce !== '' && false !== wp_verify_nonce($nonce, 'lw_template_preview');
+}
+
+/**
  * プレビューモード時にinitフックでプレミアムブロックを登録
  * ブロック登録はinitで行われるため、それより前に検出が必要
  */
@@ -14,6 +30,12 @@ add_action('init', 'lw_maybe_register_premium_blocks_for_preview', 5);
 function lw_maybe_register_premium_blocks_for_preview() {
     // プレビューモードかチェック
     if (!isset($_GET['lw_template_preview']) || $_GET['lw_template_preview'] !== '1') {
+        return;
+    }
+
+    // 挿入画面と同じ確かめに通らなければ、ここでは何もしない。
+    // その要求は、このあとの lw_handle_template_preview_page() が今までどおり 403 で止める
+    if (!lw_template_preview_request_is_allowed()) {
         return;
     }
 
@@ -72,6 +94,13 @@ function lw_register_premium_blocks_for_preview() {
         $block_dir = "/my-blocks/build/{$block_name}/";
         $style_css_file = get_theme_file_path("{$block_dir}style.css");
 
+        // render.php を持つブロック（wdl/lw-pr-fv-17）は保存した HTML が空で、中身は render.php が作る。
+        // 保存した HTML を返すだけだと見本が真っ白になるので、本来の登録と同じく render.php を読む（2026-11-29）
+        $render_php_file = get_theme_file_path("{$block_dir}render.php");
+        if (!file_exists($render_php_file)) {
+            $render_php_file = '';
+        }
+
         if (file_exists($style_css_file)) {
             wp_register_style(
                 "wdl-{$block_name}-style",
@@ -85,11 +114,14 @@ function lw_register_premium_blocks_for_preview() {
             "wdl/{$block_name}",
             [
                 'style' => null,
-                'render_callback' => function ($attributes, $content) use ($block_name, $style_css_file) {
+                'render_callback' => function ($attributes, $content, $block = null) use ($block_name, $style_css_file, $render_php_file) {
                     static $loaded_styles = [];
                     if (file_exists($style_css_file) && !in_array($block_name, $loaded_styles, true)) {
                         wp_enqueue_style("wdl-{$block_name}-style");
                         $loaded_styles[] = $block_name;
+                    }
+                    if ($render_php_file !== '' && function_exists('wdl_render_block_file')) {
+                        return wdl_render_block_file($render_php_file, $attributes, $content, $block);
                     }
                     return $content;
                 },
