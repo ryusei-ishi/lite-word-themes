@@ -138,6 +138,12 @@ function lw_save_view_role_meta( $post_id ) {
     if ( ! isset( $_POST['lw_view_role_nonce'] ) ||
          ! wp_verify_nonce( $_POST['lw_view_role_nonce'], 'lw_view_role_save' ) ) return;
 
+    // 保存する前の観覧権限（変わったときだけ、下で LiteWord Cache を消す）
+    $before = [
+        get_post_meta( $post_id, '_lw_allowed_roles', true ),
+        get_post_meta( $post_id, '_lw_ignore_category_roles', true ),
+    ];
+
     // 入力値を取得
     $roles = ( isset( $_POST['lw_allowed_roles'] ) && is_array( $_POST['lw_allowed_roles'] ) )
            ? array_values( array_filter( array_map( 'sanitize_key', $_POST['lw_allowed_roles'] ) ) )
@@ -168,6 +174,17 @@ function lw_save_view_role_meta( $post_id ) {
     // 判定結果のキャッシュを無効化する（roles.php）
     if ( function_exists( 'lw_bump_allowed_roles_cache_version' ) ) {
         lw_bump_allowed_roles_cache_version();
+    }
+
+    // 観覧権限が変わったら、LiteWord Cache が保存したページも全部消す（restrict_category.php）。
+    // LiteWord Cache が自分で消すのはこの記事とトップページだけなので、この記事の抜粋が載った一覧などに前の中身が残る。
+    // 記事を保存するたびではなく、観覧権限が変わったときだけ（タイトル部分を残すかの設定だけなら消さない）
+    $after = [
+        get_post_meta( $post_id, '_lw_allowed_roles', true ),
+        get_post_meta( $post_id, '_lw_ignore_category_roles', true ),
+    ];
+    if ( $before !== $after && function_exists( 'lw_membership_clear_lw_cache' ) ) {
+        lw_membership_clear_lw_cache();
     }
 }
 
