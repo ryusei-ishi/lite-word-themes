@@ -17,7 +17,8 @@ function font_custom( $wp_customize ) {
             ['select', 'body','', '<h2 class="ctm_ttl_ptn_1">サイト全体（デフォルト）</h2>フォント', ctm_font_family_arr()],
             ['select', 'body_weight', '', '文字の太さ', ctm_font_weight_arr()],
             //page
-            ['select', 'page', '','<h2 class="ctm_ttl_ptn_1">固定ページ</h2>フォント',  ctm_font_family_arr()],
+            // テンプレートで作ったページは、編集画面の「フォントの種類」（ページのメタ font_body）が入っていて、そちらが先に効く（css_js_set/index.php）
+            ['select', 'page', '','<h2 class="ctm_ttl_ptn_1">固定ページ</h2>フォント<br><small>テンプレートで作ったページは、ページごとのフォントが先に効きます。変えるときは、そのページの編集画面の「フォントの種類」で変えてください。</small>',  ctm_font_family_arr()],
             ['select', 'page_weight', '', '文字の太さ', ctm_font_weight_arr()],
             ['select', 'page_size_pc', '', '文字サイズ パソコンの時', ctm_font_size_arr()],
             ['select', 'page_size_tb', '', '文字サイズ タブレットの時', ctm_font_size_arr()],
