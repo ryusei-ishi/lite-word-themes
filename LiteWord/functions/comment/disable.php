@@ -7,10 +7,9 @@ if (!defined('ABSPATH')) exit;
  * カスタマイザーで「投稿下のコメント機能」がOFFの場合に読み込まれる。
  * フロントエンドの表示だけでなく、API経由のコメント投稿も防ぐ。
  *
- * 止め方はフィルターだけで、今ある投稿の「コメントを受け付けるか」（DB の値）は書き換えない。
- * スイッチを ON にする・テーマを替えると元に戻る。ただし、止めている間に新しく作った投稿は
- * 「受け付けない」で保存される（11・12）。設定の「ディスカッション」の画面は、止めている間は
- * 受け付けない・知らせない側に見え、その画面で保存すると、見えている値が保存される。
+ * 止めるのは「表に出すとき」と「届いたとき」だけ。保存される値（投稿ごとの「コメント・ピンバックを受け付けるか」、
+ * 設定の「ディスカッション」の値）は、読むときも書くときも変えない。止めている間に新しく作った投稿も、
+ * 設定どおりの値で保存される。スイッチを ON にする・テーマを替えると、そのまま元に戻る。
  */
 
 /**
@@ -70,10 +69,9 @@ function lw_disable_comments_pingback_url($output, $show) {
 
 /**
  * 6. 通知のメールを止める
- *    （プラグインなどが別の道でコメントを入れても、管理者・投稿者に「新しいコメント」「承認待ち」のメールを出さない）
+ *    （プラグインなどが別の道でコメントを入れても、管理者・投稿者に「新しいコメント」「承認待ち」のメールを出さない。
+ *      設定の「メールで通知する」の値は変えず、送る直前のフィルターで止める）
  */
-add_filter('pre_option_comments_notify', '__return_zero');
-add_filter('pre_option_moderation_notify', '__return_zero');
 add_filter('notify_moderator', '__return_false');
 add_filter('notify_post_author', '__return_false');
 
@@ -114,24 +112,27 @@ function lw_disable_comments_dashboard() {
 }
 
 /**
- * 11. 新しく作る投稿の「コメント」「ピンバック・トラックバック」の初めの値を「受け付けない」にする
- *     （default_comment_status という名前のフィルターは無いので、設定の値を読むところ pre_option_* で返す）
+ * 11. 編集画面の「ディスカッション」を出さない（受け付けないので、開いたつもりで開かない欄を残さない）
+ *     見えなくするだけで、投稿の種類の「comments」の対応や、保存される値には触らない
+ *     （対応を外すと、新しい投稿が「受け付けない」で保存されるため）。
  */
-add_filter('pre_option_default_comment_status', 'lw_disable_comments_closed_status');
-add_filter('pre_option_default_ping_status', 'lw_disable_comments_closed_status');
-function lw_disable_comments_closed_status() {
-    return 'closed';
+// ブロックエディター: 右の欄の「ディスカッション」の行
+add_action('enqueue_block_editor_assets', 'lw_disable_comments_editor_panel');
+function lw_disable_comments_editor_panel() {
+    wp_add_inline_script(
+        'wp-edit-post',
+        '( function () { try { wp.data.dispatch( "core/editor" ).removeEditorPanel( "discussion-panel" ); } catch ( e ) {} } )();'
+    );
 }
-
-/**
- * 12. 編集画面の「ディスカッション」を出さない（受け付けないので、開いたつもりで開かない欄を残さない）
- *     ブロックエディターの欄・クラシックエディターの欄・投稿一覧のコメントの列・クイック編集の「コメントを許可」。
- *     投稿の種類の「comments」「trackbacks」の対応を外す。プラグインが init で足す投稿の種類にも効くよう、init の遅い順番で
- */
-add_action('init', 'lw_disable_comments_post_type_support', 100);
-function lw_disable_comments_post_type_support() {
-    foreach (get_post_types([], 'names') as $post_type) {
-        remove_post_type_support($post_type, 'comments');
-        remove_post_type_support($post_type, 'trackbacks');
-    }
+// クラシックエディター: 「ディスカッション」の箱は、見えなくするだけにする。箱を外すと欄が送られず、
+// 保存のたびに WordPress が「受け付けない」で保存する（_wp_translate_postdata()）。「コメント」「トラックバック送信」の箱は外す
+add_action('add_meta_boxes', 'lw_disable_comments_meta_boxes', 100, 1);
+function lw_disable_comments_meta_boxes($post_type) {
+    remove_meta_box('commentsdiv', $post_type, 'normal');
+    remove_meta_box('trackbacksdiv', $post_type, 'normal');
+}
+add_action('admin_head-post.php', 'lw_disable_comments_status_box_css');
+add_action('admin_head-post-new.php', 'lw_disable_comments_status_box_css');
+function lw_disable_comments_status_box_css() {
+    echo '<style>#commentstatusdiv,label[for="commentstatusdiv-hide"]{display:none!important}</style>' . "\n";
 }
