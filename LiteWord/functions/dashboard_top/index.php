@@ -2598,6 +2598,12 @@ function lw_ajax_save_header_pattern() {
 
     set_theme_mod('header_set_ptn_df', $header_ptn);
 
+    // パターンは表側で Lw_theme_mod_set() の控え（1時間）から読む。カスタマイザーで保存したときと同じく消す
+    // （消していなかったので、Redis などの控えのあるサーバーでは、保存しても最大1時間前のヘッダーのまま出ていた）
+    if (function_exists('lw_clear_theme_mods_cache')) {
+        lw_clear_theme_mods_cache();
+    }
+
     wp_send_json_success(array(
         'message' => '保存しました'
     ));
@@ -2641,6 +2647,12 @@ function lw_ajax_save_footer_pattern() {
     }
 
     set_theme_mod('footer_set_ptn_df', $footer_ptn);
+
+    // パターンは表側で Lw_theme_mod_set() の控え（1時間）から読む。カスタマイザーで保存したときと同じく消す
+    // （消していなかったので、Redis などの控えのあるサーバーでは、保存しても最大1時間前のフッターのまま出ていた）
+    if (function_exists('lw_clear_theme_mods_cache')) {
+        lw_clear_theme_mods_cache();
+    }
 
     wp_send_json_success(array(
         'message' => '保存しました'
@@ -2702,6 +2714,13 @@ function lw_ajax_enable_extension() {
         set_theme_mod('lw_extensions_mail_form_switch_all', 'on');
     } else {
         wp_send_json_error('無効なタイプです');
+    }
+
+    // スイッチは表側と管理画面で Lw_theme_mod_set() の控え（1時間）から読む。カスタマイザーで保存したときと同じく消す
+    // （消していなかったので、Redis などの控えのあるサーバーでは、有効にしても最大1時間は無効のままだった。
+    //   有効にしたあとに新しいタブで開く設定の画面も、その間は出なかった）
+    if (function_exists('lw_clear_theme_mods_cache')) {
+        lw_clear_theme_mods_cache();
     }
 
     wp_send_json_success(array(
