@@ -6,8 +6,8 @@
 <div class="wp-block-wdl-lw-space-1 lw_space_1"><div class="pc" style="height:56px"></div><div class="tb" style="height:32px"></div><div class="sp" style="height:24px"></div></div>
 <!-- /wp:wdl/lw-space-1 -->
 
-<!-- wp:wdl/custom-title-4 {"mainTitle":"\u003cspan class=\u0022custom-font-settings custom-font-settings fw-600\u0022 data-lw_font_set=\u0022Noto Serif JP\u0022\u003eSalon Samlpe\u003c/span\u003e","subTitle":"\u003cspan class=\u0022custom-font-settings custom-font-settings\u0022 data-lw_font_set=\u0022Noto Serif JP\u0022\u003eCONCEPT\u003c/span\u003e"} -->
-<h2 class="wp-block-wdl-custom-title-4 custom-title-4" style="--custom-title-sub-margin-bottom-pc:0.6em;--custom-title-sub-margin-bottom-sp:0.6em"><span class="sub"><span class="custom-font-settings custom-font-settings" data-lw_font_set="Noto Serif JP">CONCEPT</span></span><span class="main"><span class="custom-font-settings custom-font-settings fw-600" data-lw_font_set="Noto Serif JP">Salon Samlpe</span></span></h2>
+<!-- wp:wdl/custom-title-4 {"mainTitle":"\u003cspan class=\u0022custom-font-settings custom-font-settings fw-600\u0022 data-lw_font_set=\u0022Noto Serif JP\u0022\u003eSalon Sample\u003c/span\u003e","subTitle":"\u003cspan class=\u0022custom-font-settings custom-font-settings\u0022 data-lw_font_set=\u0022Noto Serif JP\u0022\u003eCONCEPT\u003c/span\u003e"} -->
+<h2 class="wp-block-wdl-custom-title-4 custom-title-4" style="--custom-title-sub-margin-bottom-pc:0.6em;--custom-title-sub-margin-bottom-sp:0.6em"><span class="sub"><span class="custom-font-settings custom-font-settings" data-lw_font_set="Noto Serif JP">CONCEPT</span></span><span class="main"><span class="custom-font-settings custom-font-settings fw-600" data-lw_font_set="Noto Serif JP">Salon Sample</span></span></h2>
 <!-- /wp:wdl/custom-title-4 -->
 
 <!-- wp:paragraph {"className":"is-style-p_sp_left","style":{"typography":{"textAlign":"center"}}} -->

@@ -82,8 +82,8 @@
 <div class="wp-block-wdl-lw-space-1 lw_space_1"><div class="pc" style="height:48px"></div><div class="tb" style="height:24px"></div><div class="sp" style="height:16px"></div></div>
 <!-- /wp:wdl/lw-space-1 -->
 
-<!-- wp:wdl/custom-title-1 {"mainTitle":"\u003cspan class=\u0022custom-font-settings custom-font-settings fw-500\u0022 data-lw_font_set=\u0022Noto Serif JP\u0022\u003eConsept\u003c/span\u003e","subTitle":"コンセプト"} -->
-<h2 class="wp-block-wdl-custom-title-1 custom-title-1"><span class="main"><span class="custom-font-settings custom-font-settings fw-500" data-lw_font_set="Noto Serif JP">Consept</span></span><span class="sub">コンセプト</span></h2>
+<!-- wp:wdl/custom-title-1 {"mainTitle":"\u003cspan class=\u0022custom-font-settings custom-font-settings fw-500\u0022 data-lw_font_set=\u0022Noto Serif JP\u0022\u003eConcept\u003c/span\u003e","subTitle":"コンセプト"} -->
+<h2 class="wp-block-wdl-custom-title-1 custom-title-1"><span class="main"><span class="custom-font-settings custom-font-settings fw-500" data-lw_font_set="Noto Serif JP">Concept</span></span><span class="sub">コンセプト</span></h2>
 <!-- /wp:wdl/custom-title-1 -->
 
 <!-- wp:wdl/lw-gallery-01 {"text_1":"「Photo Miki」は、人生で最も特別な瞬間を、鮮やかに、\u003cbr\u003eそして美しく永遠に残すことを使命としています。\u003cbr\u003e30年以上のキャリアを持つウェディング撮影のプロフェッショナルとして、お客様の想いや希望を丁寧に聞き取り、その瞬間を理想以上のかたちで表現します。","text_2":"撮影だけでなく、メイクやスタイリングまで一貫してお任せいただくことで、トータルで満足いただけるサービスを提供しています。\u003cbr\u003e挙式当日からリハーサル、前撮りや後撮りに至るまで、いつまでも色褪せない写真を創り出すため、細部にこだわり抜き、光と影を活かした一瞬を丁寧に捉えます。\u003cbr\u003e「Photo Miki」の作品は、ただの記録写真ではなく、お二人の物語を映し出す芸術です。\u003cbr\u003e結婚式という一生に一度の舞台で、かけがえのない瞬間を形にして残したいと願うお二人に、最高のフォトグラフィー体験をお届けします。","items":[{"imgUrl":"https://liteword-assets.bigi-ishikawa.workers.dev/t/sample/photographer/1.webp","alt":""},{"imgUrl":"https://liteword-assets.bigi-ishikawa.workers.dev/t/sample/photographer/7.webp","alt":""},{"imgUrl":"https://liteword-assets.bigi-ishikawa.workers.dev/t/sample/photographer/3.webp","alt":""}],"maxWidthText":840,"maxWidth":1000} -->
