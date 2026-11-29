@@ -2445,17 +2445,9 @@
         }
     };
 
-    // デバッグ用：タイムスタンプ付きログ
-    var lwDebugStart = performance.now();
-    function lwDebug(message, data) {
-        var elapsed = (performance.now() - lwDebugStart).toFixed(2);
-        var logMsg = '[LW Wizard ' + elapsed + 'ms] ' + message;
-        if (data !== undefined) {
-            console.log(logMsg, data);
-        } else {
-            console.log(logMsg);
-        }
-    }
+    // 開発のときに使っていたログの口。配る物では何も出さない（呼び出しは残してある）。
+    // 2026-11-29 まで、ダッシュボードを開くたびに、初期化の手順ごとのログが console に出ていた
+    function lwDebug(message, data) {}
 
     lwDebug('wizard.js 読み込み開始');
 

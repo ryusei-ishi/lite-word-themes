@@ -129,15 +129,6 @@ function lw_dashboard_sidebar_and_modals() {
         return;
     }
 
-    // デバッグ用：PHP処理時間計測開始
-    $lw_debug_start = microtime(true);
-    ?>
-    <script>
-    console.log('[LW Dashboard PHP] admin_footer HTML出力開始');
-    var lwPhpDebugStart = performance.now();
-    </script>
-    <?php
-
     // ダッシュボードを開いた時にテーブルが無ければ作成
     lw_maybe_create_instructions_table();
     lw_maybe_upgrade_instructions_table();
@@ -300,7 +291,6 @@ function lw_dashboard_sidebar_and_modals() {
         // 強制再描画関数
         function forceRepaint() {
             repaintCount++;
-            console.log('[LW FIX] 強制再描画 #' + repaintCount);
 
             var content = document.getElementById('lw-dashboard-content');
             var steps = document.querySelector('.lw-wizard-steps');
@@ -2422,23 +2412,6 @@ function lw_dashboard_sidebar_and_modals() {
     <?php
         endif;
     }
-    ?>
-    <?php
-    // デバッグ用：PHP処理時間計測終了
-    $lw_debug_end = microtime(true);
-    $lw_debug_time = round(($lw_debug_end - $lw_debug_start) * 1000, 2);
-    ?>
-    <script>
-    (function() {
-        var phpTime = <?php echo $lw_debug_time; ?>;
-        var jsTime = (performance.now() - lwPhpDebugStart).toFixed(2);
-        console.log('[LW Dashboard PHP] admin_footer HTML出力完了');
-        console.log('[LW Dashboard PHP] PHP処理時間: ' + phpTime + 'ms');
-        console.log('[LW Dashboard PHP] HTML解析時間: ' + jsTime + 'ms');
-        console.log('[LW Dashboard PHP] 投稿データ量など重い場合はここが遅い可能性');
-    })();
-    </script>
-    <?php
 }
 
 // Welcome Panel を完全に無効化

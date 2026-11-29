@@ -136,7 +136,6 @@ if (!empty($bg_media_html)) {
         init: function() {
             // スマホサイズ（700px以下）では処理を実行しない
             if (window.innerWidth <= 700) {
-                console.log('Mobile device detected (≤700px), background media disabled');
                 return;
             }
             
@@ -151,7 +150,6 @@ if (!empty($bg_media_html)) {
         initializeSystem: function() {
             // 再度サイズチェック（リサイズ等で変更の可能性）
             if (window.innerWidth <= 700) {
-                console.log('Mobile device detected during initialization, aborting');
                 return;
             }
             
@@ -205,54 +203,28 @@ if (!empty($bg_media_html)) {
         },
         
         loadMedia: function(element, observer) {
-            console.log('Loading media:', element.tagName, element.dataset.src || element.src);
-            
             if (element.tagName === 'IMG') {
                 // 画像の場合
                 element.src = element.dataset.src;
                 element.onload = function() {
                     element.classList.add('loaded');
-                    console.log('Background image loaded successfully');
-                };
-                element.onerror = function() {
-                    console.log('Background image failed to load:', element.dataset.src);
                 };
             } else if (element.tagName === 'VIDEO') {
                 // 動画の場合
                 var source = element.querySelector('source');
                 if (source && source.dataset.src) {
-                    console.log('Loading video source:', source.dataset.src);
                     source.src = source.dataset.src;
                     element.load();
                     
                     element.onloadeddata = function() {
                         element.classList.add('loaded');
-                        console.log('Background video loaded successfully');
                         // 動画を自動再生
                         var playPromise = element.play();
                         if (playPromise !== undefined) {
-                            playPromise.then(function() {
-                                console.log('Video autoplay started');
-                            }).catch(function(e) {
-                                console.log('Video autoplay failed:', e);
-                                // 自動再生に失敗した場合でも表示は維持
-                            });
+                            // 自動再生に失敗した場合でも表示は維持（catch を外すと、失敗したときにブラウザの console にエラーが出る）
+                            playPromise.catch(function() {});
                         }
                     };
-                    
-                    element.onloadedmetadata = function() {
-                        console.log('Video metadata loaded');
-                    };
-                    
-                    element.onerror = function() {
-                        console.log('Background video failed to load:', source.dataset.src);
-                    };
-                    
-                    element.oncanplay = function() {
-                        console.log('Video can start playing');
-                    };
-                } else {
-                    console.log('Video source not found or data-src not set');
                 }
             }
             
@@ -273,7 +245,6 @@ if (!empty($bg_media_html)) {
                         if (currentWidth <= 700) {
                             // スマホサイズになった場合は非表示
                             bgContainer.style.display = 'none';
-                            console.log('Switched to mobile view, background media hidden');
                         } else {
                             // PC/タブレットサイズになった場合は表示
                             bgContainer.style.display = 'block';
@@ -282,7 +253,6 @@ if (!empty($bg_media_html)) {
                             var newWidth = window.innerWidth;
                             bgContainer.style.height = newHeight + 'px';
                             bgContainer.style.width = newWidth + 'px';
-                            console.log('Switched to desktop view, background media shown');
                         }
                     }
                 }, 300);
