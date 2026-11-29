@@ -24,6 +24,10 @@ function lw_membership_block( $reason = null ) {
 
         // 会員限定ページの中身をキャッシュ・インデックスさせない
         nocache_headers();
+        // nocache のヘッダーを見ないキャッシュ系プラグインにも保存させない（ログイン画面・閲覧できない画面・停止中の画面）
+        if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+            define( 'DONOTCACHEPAGE', true );
+        }
         add_filter( 'wp_robots', 'wp_robots_no_robots' );
 
         /* -----------------------------------------------------------

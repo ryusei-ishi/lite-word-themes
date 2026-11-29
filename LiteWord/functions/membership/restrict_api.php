@@ -5,7 +5,7 @@ if ( !defined( 'ABSPATH' ) ) exit;
  *
  * restrict_front.php は「ページとして開いたとき」しか止めていない。
  * 同じ本文が REST API と RSS からはログインなしで読めていたので、ここで塞ぐ。
- *   ① REST API  … /wp/v2/posts・/wp/v2/pages（単体・一覧・_embed）の content と excerpt を空にする
+ *   ① REST API  … /wp/v2/posts・/wp/v2/pages（単体・一覧・_embed）の content と excerpt を空にする（SEO プラグインが足す説明文の項目は外す）
  *   ② RSS/Atom … content:encoded・description（抜粋）を空にする
  *   ③ メディア  … /wp/v2/media の一覧から、会員限定の記事に添付されたものを外す
  *
@@ -49,6 +49,18 @@ function lw_membership_rest_hide_content( $response, $post ) {
 				$data[ $field ][ $key ] = '';
 			}
 		}
+	}
+
+	/*
+	 * SEO プラグインが足す項目にも説明文（本文の抜粋から作ったものも）が入るので、その項目ごと外す。
+	 *   Yoast SEO … yoast_head・yoast_head_json
+	 *   All in One SEO … aioseo_head・aioseo_head_json・aioseo_meta_data
+	 *   Rank Math … rankMath（サイトエディターのときだけ足される）
+	 * 題名と URL だけの項目（All in One SEO のパンくず aioseo_breadcrumb など）は、ほかと同じく残す。
+	 * SEOPress は、この応答に項目を足さない（2026-11-29 に、それぞれの最新版で確かめた）。
+	 */
+	foreach ( [ 'yoast_head', 'yoast_head_json', 'aioseo_head', 'aioseo_head_json', 'aioseo_meta_data', 'rankMath' ] as $field ) {
+		unset( $data[ $field ] );
 	}
 	$response->set_data( $data );
 

@@ -168,6 +168,48 @@ function lw_save_category_view_role( $term_id ) {
 
 	// このカテゴリーに属する投稿のキャッシュもまとめて無効化する
 	lw_bump_allowed_roles_cache_version();
+
+	// LiteWord Cache が保存したページも全部消す（このカテゴリーの投稿・一覧を、前の設定のまま返さない）
+	lw_membership_clear_lw_cache();
+}
+
+/**
+ * LiteWord Cache（plugins/lw-cache）が保存したページを全部消す
+ *
+ * LiteWord Cache が保存したページは WordPress を通さずに返される（advanced-cache.php）。
+ * 保存したページを消すきっかけは投稿の保存と削除だけなので、カテゴリーの観覧権限を変えたときは、ここで消す。
+ * プラグインには外から呼べる「全部消す」関数が無い（管理画面のボタンの処理は、確認と画面の移動つき）。
+ * LiteWord Cache が返すのはキャッシュのフォルダの中の index.html だけなので、それを全部消す。
+ * 同じフォルダにほかのプラグインが置いたもの（CSS・JS など）と .htaccess は残す。
+ * LiteWord Cache を有効にしていないサイトでは何もしない。
+ */
+function lw_membership_clear_lw_cache() {
+
+	if ( ! defined( 'LW_CACHE_CACHE_DIR' ) ) {
+		return;
+	}
+
+	$dir     = realpath( LW_CACHE_CACHE_DIR );
+	$content = realpath( WP_CONTENT_DIR );
+	// wp-content の中のフォルダのときだけ（ほかの場所の index.html は消さない）
+	if ( ! $dir || ! $content || ! is_dir( $dir ) || strpos( $dir, $content . DIRECTORY_SEPARATOR ) !== 0 ) {
+		return;
+	}
+
+	try {
+		$files = new RecursiveIteratorIterator(
+			new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ),
+			RecursiveIteratorIterator::LEAVES_ONLY,
+			RecursiveIteratorIterator::CATCH_GET_CHILD   // 開けないフォルダは飛ばす
+		);
+		foreach ( $files as $file ) {
+			if ( $file->getFilename() === 'index.html' && $file->isFile() && ! $file->isLink() ) {
+				wp_delete_file( $file->getPathname() );
+			}
+		}
+	} catch ( Exception $e ) {
+		return;   // 消せなくても、カテゴリーの保存は止めない
+	}
 }
 
 /* -------------------------------------------------- *

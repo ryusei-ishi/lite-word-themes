@@ -26,7 +26,7 @@ if ( !defined( 'ABSPATH' ) ) exit;
  *
  * 🚨 Lw_theme_mod_set() は使わない。あちらは値を1時間キャッシュしていて、
  *    グループごと消せない永続キャッシュの環境では、保存しても最大1時間ふるい値が返る
- *    （functions/index.php の lw_clear_theme_mods_cache() の保険の一覧に、会員まわりのキーは無い）。
+ *    （functions/index.php の lw_clear_theme_mods_cache() の保険の一覧に載っていないキーは、保存しても消えない）。
  *    サービスを始める日にスイッチを戻しても1時間ログイン画面が出てこない、とならないよう、
  *    ここは get_theme_mod() を直接読む（保存した直後から新しい値が返る）。
  *
@@ -105,8 +105,9 @@ function lw_membership_pause_message() {
  *    LiteWord Cache は nocache のヘッダーも DONOTCACHEPAGE も見ず、応答が 200 番台のときだけ保存するので、
  *    保存のための取得（User-Agent: LiteWord-Cache-Generator。全ページ生成・毎日の生成・キャッシュが無いときの
  *    自動生成のどれも同じ）にだけ 503 を返す。ページを開いた人には今までどおり 200 で出す。
- *    DONOTCACHEPAGE は、それを見るほかのキャッシュ系プラグイン向け。
- *    どちらも停止中の画面のときだけ。ログイン画面（停止していないとき）の扱いは変えていない。
+ *    DONOTCACHEPAGE は、それを見るほかのキャッシュ系プラグイン向け（login_handler.php の lw_membership_block() も、
+ *    ログイン画面・閲覧できない画面・停止中の画面で立てている）。
+ *    503 は停止中の画面のときだけ。ログイン画面（停止していないとき）は今までどおり 200 で返す。
  * ------------------------------------------------------------- */
 add_action( 'template_redirect', 'lw_membership_pause_keep_out_of_cache', 11 ); // 判定（restrict_front.php・既定の10）の後
 function lw_membership_pause_keep_out_of_cache() {
