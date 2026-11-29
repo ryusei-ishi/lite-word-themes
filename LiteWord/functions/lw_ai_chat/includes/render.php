@@ -135,7 +135,10 @@ function lw_ai_chat_render_popup() {
                     <div class="lw-ai-chat-usage-bar" id="lw-ai-chat-usage-bar">
                         <div class="lw-ai-chat-usage-text" id="lw-ai-chat-usage-text">使用量を読み込み中...</div>
                         <select id="lw-ai-chat-model-select" class="lw-ai-chat-model-select">
-                            <?php $current_model = get_option('lw_ai_chat_ai_model', 'flash'); ?>
+                            <?php
+                            // 保存（lw_ai_chat_set_model()）と同じく、ユーザーごとの user_meta から読む
+                            $current_model = get_user_meta(get_current_user_id(), 'lw_ai_chat_ai_model', true) ?: 'flash';
+                            ?>
                             <option value="flash" <?php selected($current_model, 'flash'); ?>>Flash</option>
                             <option value="pro" <?php selected($current_model, 'pro'); ?>>Pro</option>
                         </select>

@@ -346,7 +346,7 @@
         })
         .catch(function () {
           agreeBtn.disabled = false;
-          agreeBtn.textContent = '同意して利用する';
+          agreeBtn.textContent = '同意して使ってみる！';
         });
       });
     }
