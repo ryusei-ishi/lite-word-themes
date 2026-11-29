@@ -29,6 +29,7 @@
     {
       "name": "wdl/paid-block-solution-2",
       "attributes": {
+        "blockId": "paid-block-solution-2-payment-tpl",
         "title": "お支払いは3つの方法から選べます",
         "colorMain": "var(--color-main)",
         "items": [
