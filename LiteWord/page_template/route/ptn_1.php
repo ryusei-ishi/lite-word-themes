@@ -92,33 +92,33 @@
 <!-- wp:wdl/lw-space-1 {"pcHeight":40,"tbHeight":32,"spHeight":24} -->
 <div class="wp-block-wdl-lw-space-1 lw_space_1"><div class="pc" style="height:40px"></div><div class="tb" style="height:32px"></div><div class="sp" style="height:24px"></div></div>
 <!-- /wp:wdl/lw-space-1 -->
-<!-- wp:wdl/lw-contact-3 {"formId":1,"maxWidth":780,"labelColor":"#1c3d52","inputBgColor":"#f6f6f6","inputTextColor":"#2c3239","buttonBgColor":"#224356","buttonTextColor":"#ffffff","requiredBgColor":"#224356","requiredTextColor":"#ffffff","optionalBgColor":"#dddddd","optionalTextColor":"#2c3239","uniqueClass":""} -->
-<div class="wp-block-wdl-lw-contact-3 lw-contact-3 " style="max-width:780px" id="soudan">[lw_mail_form_select id='1']<style>
-                    . .lw_mail_form .label_in label,.supplement_text { color: #1c3d52; }
-                    . .lw_mail_form input[type="text"],
-                    . .lw_mail_form input[type="email"],
-                    . .lw_mail_form input[type="tel"],
-                    . .lw_mail_form input[type="url"],
-                    . .lw_mail_form input[type="password"],
-                    . .lw_mail_form textarea,
-                    . .lw_mail_form select {
+<!-- wp:wdl/lw-contact-3 {"formId":1,"maxWidth":780,"labelColor":"#1c3d52","inputBgColor":"#f6f6f6","inputTextColor":"#2c3239","buttonBgColor":"#224356","buttonTextColor":"#ffffff","requiredBgColor":"#224356","requiredTextColor":"#ffffff","optionalBgColor":"#dddddd","optionalTextColor":"#2c3239","uniqueClass":"lw-contact-3-route-tpl"} -->
+<div class="wp-block-wdl-lw-contact-3 lw-contact-3 lw-contact-3-route-tpl" style="max-width:780px" id="soudan">[lw_mail_form_select id='1']<style>
+                    .lw-contact-3-route-tpl .lw_mail_form .label_in label,.supplement_text { color: #1c3d52; }
+                    .lw-contact-3-route-tpl .lw_mail_form input[type="text"],
+                    .lw-contact-3-route-tpl .lw_mail_form input[type="email"],
+                    .lw-contact-3-route-tpl .lw_mail_form input[type="tel"],
+                    .lw-contact-3-route-tpl .lw_mail_form input[type="url"],
+                    .lw-contact-3-route-tpl .lw_mail_form input[type="password"],
+                    .lw-contact-3-route-tpl .lw_mail_form textarea,
+                    .lw-contact-3-route-tpl .lw_mail_form select {
                         background-color: #f6f6f6;
                         color: #2c3239;
                     }
-                    . .lw_mail_form select option { color: #2c3239; }
-                    . .lw_mail_form .checkbox_in label,
-                    . .lw_mail_form .radio_in label {
+                    .lw-contact-3-route-tpl .lw_mail_form select option { color: #2c3239; }
+                    .lw-contact-3-route-tpl .lw_mail_form .checkbox_in label,
+                    .lw-contact-3-route-tpl .lw_mail_form .radio_in label {
                         color: #1c3d52;
                     }
-                    . .lw_mail_form .submit_wrap button {
+                    .lw-contact-3-route-tpl .lw_mail_form .submit_wrap button {
                         background-color: #224356;
                         color: #ffffff;
                     }
-                    . .lw_mail_form .required:not(.is-optional) {
+                    .lw-contact-3-route-tpl .lw_mail_form .required:not(.is-optional) {
                         background-color: #224356 !important;
                         color: #ffffff !important;
                     }
-                    . .lw_mail_form .required.is-optional {
+                    .lw-contact-3-route-tpl .lw_mail_form .required.is-optional {
                         background-color: #dddddd !important;
                         color: #2c3239 !important;
                     }

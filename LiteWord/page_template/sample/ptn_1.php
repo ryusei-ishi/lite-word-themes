@@ -69,33 +69,33 @@
 <!-- wp:paragraph {"align":"center","style":{"color":{"text":"#332b26"},"typography":{"fontSize":"16px","lineHeight":"2"},"spacing":{"margin":{"top":"28px","bottom":"24px"}}}} -->
 <p class="has-text-align-center has-text-color" style="color:#332b26;font-size:16px;line-height:2;margin-top:28px;margin-bottom:24px">お名前とご住所だけです。<span class="lw-br on_500px"></span>豆のままか、挽いた粉かだけ、ひとこと書き添えてください。</p>
 <!-- /wp:paragraph -->
-<!-- wp:wdl/lw-contact-3 {"formId":1,"maxWidth":760,"labelColor":"#33221a","inputBgColor":"#f6f6f6","inputTextColor":"#332b26","buttonBgColor":"#422c21","buttonTextColor":"#ffffff","requiredBgColor":"#422c21","requiredTextColor":"#ffffff","optionalBgColor":"#dddddd","optionalTextColor":"#332b26","uniqueClass":""} -->
-<div class="wp-block-wdl-lw-contact-3 lw-contact-3 " style="max-width:760px" id="moushikomi">[lw_mail_form_select id='1']<style>
-                    . .lw_mail_form .label_in label,.supplement_text { color: #33221a; }
-                    . .lw_mail_form input[type="text"],
-                    . .lw_mail_form input[type="email"],
-                    . .lw_mail_form input[type="tel"],
-                    . .lw_mail_form input[type="url"],
-                    . .lw_mail_form input[type="password"],
-                    . .lw_mail_form textarea,
-                    . .lw_mail_form select {
+<!-- wp:wdl/lw-contact-3 {"formId":1,"maxWidth":760,"labelColor":"#33221a","inputBgColor":"#f6f6f6","inputTextColor":"#332b26","buttonBgColor":"#422c21","buttonTextColor":"#ffffff","requiredBgColor":"#422c21","requiredTextColor":"#ffffff","optionalBgColor":"#dddddd","optionalTextColor":"#332b26","uniqueClass":"lw-contact-3-sample-tpl"} -->
+<div class="wp-block-wdl-lw-contact-3 lw-contact-3 lw-contact-3-sample-tpl" style="max-width:760px" id="moushikomi">[lw_mail_form_select id='1']<style>
+                    .lw-contact-3-sample-tpl .lw_mail_form .label_in label,.supplement_text { color: #33221a; }
+                    .lw-contact-3-sample-tpl .lw_mail_form input[type="text"],
+                    .lw-contact-3-sample-tpl .lw_mail_form input[type="email"],
+                    .lw-contact-3-sample-tpl .lw_mail_form input[type="tel"],
+                    .lw-contact-3-sample-tpl .lw_mail_form input[type="url"],
+                    .lw-contact-3-sample-tpl .lw_mail_form input[type="password"],
+                    .lw-contact-3-sample-tpl .lw_mail_form textarea,
+                    .lw-contact-3-sample-tpl .lw_mail_form select {
                         background-color: #f6f6f6;
                         color: #332b26;
                     }
-                    . .lw_mail_form select option { color: #332b26; }
-                    . .lw_mail_form .checkbox_in label,
-                    . .lw_mail_form .radio_in label {
+                    .lw-contact-3-sample-tpl .lw_mail_form select option { color: #332b26; }
+                    .lw-contact-3-sample-tpl .lw_mail_form .checkbox_in label,
+                    .lw-contact-3-sample-tpl .lw_mail_form .radio_in label {
                         color: #33221a;
                     }
-                    . .lw_mail_form .submit_wrap button {
+                    .lw-contact-3-sample-tpl .lw_mail_form .submit_wrap button {
                         background-color: #422c21;
                         color: #ffffff;
                     }
-                    . .lw_mail_form .required:not(.is-optional) {
+                    .lw-contact-3-sample-tpl .lw_mail_form .required:not(.is-optional) {
                         background-color: #422c21 !important;
                         color: #ffffff !important;
                     }
-                    . .lw_mail_form .required.is-optional {
+                    .lw-contact-3-sample-tpl .lw_mail_form .required.is-optional {
                         background-color: #dddddd !important;
                         color: #332b26 !important;
                     }
