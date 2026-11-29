@@ -44,6 +44,8 @@ const LW_fontCDNs = {
   "Lato": "https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap",
   "Montserrat": "https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap",
   "sora": "https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap",
+  // カスタマイザーの書体の値は「Sora」（大文字）。名前は大小まで同じでないと読み込まれないので両方置く（2.7.1・ブロックは「sora」）
+  "Sora": "https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap",
   "Josefin Sans": "https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,100..700;1,100..700&display=swap",
   "Open Sans": "https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap",
   "Coming Soon": "https://fonts.googleapis.com/css2?family=Coming+Soon&display=swap",
