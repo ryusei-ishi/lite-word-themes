@@ -188,8 +188,10 @@
         transition: opacity 0.2s, transform 0.2s;
         -webkit-appearance: none;
         appearance: none;
-        &:hover{
-            opacity: 0.85;
+        @media (hover: hover) {
+            &:hover{
+                opacity: 0.85;
+            }
         }
         &:active{
             transform: translateY(1px);
@@ -213,8 +215,10 @@
         text-decoration: underline;
         text-underline-offset: 3px;
         transition: color 0.2s;
-        &:hover{
-            color: var(--member-accent);
+        @media (hover: hover) {
+            &:hover{
+                color: var(--member-accent);
+            }
         }
     }
 }
