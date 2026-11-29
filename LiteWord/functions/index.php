@@ -74,6 +74,13 @@ function lw_clear_theme_mods_cache() {
         'lw_extensions_mail_form_switch_all',
         'lw_extensions_comment_functions_switch',
         'notification_paid_features',
+        // ヘッダー・フッターのパターン（ダッシュボードの小窓で保存したときも、ここを通る）
+        'header_set_ptn_df', 'footer_set_ptn_df',
+        // 会員限定ページ設定（Lw_theme_mod_set() で読むものだけ。一時停止・ログアウト・写真 PDF を守るは get_theme_mod() で直接読む）
+        'lw_membership_login_ptn', 'lw_membership_keep_post_fv', 'lw_membership_lock_admin',
+        'lw_membership_register_switch', 'lw_membership_register_page', 'lw_membership_register_ptn',
+        'lw_membership_register_role', 'lw_membership_register_name', 'lw_membership_register_login',
+        'lw_membership_register_profile', 'lw_membership_register_consent', 'lw_membership_register_consent_text',
         'lw_pr_notice_switch', 'lw_pr_notice_text', 'lw_pr_notice_ptn',
         'lw_pr_notice_bg_color', 'lw_pr_notice_text_color', 'lw_pr_notice_align'
     ];
