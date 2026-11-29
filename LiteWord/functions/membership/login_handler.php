@@ -39,6 +39,10 @@ function lw_membership_block( $reason = null ) {
          * --------------------------------------------------------- */
         remove_action( 'wp_head', 'output_json_dl' );              // functions/json-ld/index.php
         remove_action( 'wp_head', 'lw_output_seo_meta_tags', 90 ); // functions/seo/head_put.php
+        // 外の SEO プラグイン（Yoast・All in One SEO・Rank Math・SEOPress）の説明文も止める（blocked_seo.php）
+        if ( function_exists( 'lw_membership_hide_seo_plugin_meta' ) ) {
+            lw_membership_hide_seo_plugin_meta();
+        }
 
         // 保険：他のどこかで本文・抜粋が使われても空にする
         add_filter( 'the_content', '__return_empty_string', 999 );

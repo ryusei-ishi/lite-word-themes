@@ -34,4 +34,6 @@ if(is_admin()){
     get_template_part('./functions/membership/restrict_blocks');
     // ログイン画面の差し替えとログイン失敗時の処理（wp-login.php でも読み込まれる）
     get_template_part('./functions/membership/login_handler');
+    // 止めた画面で、外の SEO プラグインに記事の説明文を出させない（login_handler の lw_membership_block() から呼ぶ）
+    get_template_part('./functions/membership/blocked_seo');
 }
