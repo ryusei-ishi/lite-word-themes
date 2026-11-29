@@ -315,7 +315,16 @@ function lw_seo_bulk_edit_page() {
 				if ( $title_changed )  $post_update['post_title']  = sanitize_text_field( $title_new_raw );
 				if ( $slug_changed )   $post_update['post_name']   = rawurlencode( $slug_raw );
 				if ( $status_changed ) $post_update['post_status'] = $status_raw;
-				if ( $date_changed )   $post_update['post_date']   = date( 'Y-m-d H:i:s', strtotime( $date_raw ) );
+				if ( $date_changed ) {
+					$post_update['post_date'] = date( 'Y-m-d H:i:s', strtotime( $date_raw ) );
+					// 世界時の日時（post_date_gmt）も一緒に渡す（2.7.1）。渡さないと wp_update_post() は前の値を使うので、
+					// 公開日時を変えても世界時のほうが古いまま残り、世界時を使う所（フィードの日時・予約投稿を公開する時刻・
+					// 先の日時にしたら予約にするかの判断）が、前の日時のままだった。
+					// 下書きなど日付がまだ決まっていない状態（世界時が 0000-00-00 00:00:00）は、今までどおり渡さない
+					if ( '0000-00-00 00:00:00' !== $post_old->post_date_gmt ) {
+						$post_update['post_date_gmt'] = get_gmt_from_date( $post_update['post_date'] );
+					}
+				}
 				wp_update_post( $post_update );
 			}
 
