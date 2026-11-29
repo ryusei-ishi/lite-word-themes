@@ -5,7 +5,6 @@ if ( !defined( 'ABSPATH' ) ) exit;
  * LiteWord ダッシュボードカスタマイズ
  *
  * コンポーネント構成:
- * - components/news-widget/     : お知らせウィジェット
  * - components/site-structure/  : サイト構造（ダッシュボード配下の専用ページ。旧page-treeモーダルの後継）
  * - css/                        : 共通CSS
  * - js/                         : 共通JS
@@ -15,7 +14,6 @@ define('LW_DASHBOARD_PATH', get_template_directory() . '/functions/dashboard_top
 define('LW_DASHBOARD_URL', get_template_directory_uri() . '/functions/dashboard_top/');
 
 // コンポーネント読み込み
-require_once LW_DASHBOARD_PATH . 'components/news-widget/news-widget.php';
 require_once LW_DASHBOARD_PATH . 'components/site-structure/site-structure.php';
 require_once LW_DASHBOARD_PATH . 'components/instructions/instructions.php';
 require_once LW_DASHBOARD_PATH . 'components/seo-check/seo-check.php';
@@ -30,7 +28,7 @@ function lw_dashboard_customize() {
     remove_meta_box('dashboard_quick_press', 'dashboard', 'side');  // クイックドラフト
     remove_meta_box('dashboard_site_health', 'dashboard', 'normal'); // サイトヘルス
 
-    // LiteWordお知らせウィジェットは削除（サイドバーに移行）
+    // LiteWord のお知らせ欄も出さない（components/news-widget は v2.0.0 のときからどこにも出していなかったので、2.7.1 で消した）
 }
 
 // ダッシュボードのCSS/JSを読み込み
@@ -49,14 +47,6 @@ function lw_dashboard_enqueue_assets($hook) {
         LW_DASHBOARD_URL . 'css/dashboard-common.css',
         array(),
         filemtime(LW_DASHBOARD_PATH . 'css/dashboard-common.css')
-    );
-
-    // お知らせウィジェットCSS
-    wp_enqueue_style(
-        'lw-news-widget',
-        LW_DASHBOARD_URL . 'components/news-widget/news-widget.css',
-        array('lw-dashboard-common'),
-        filemtime(LW_DASHBOARD_PATH . 'components/news-widget/news-widget.css')
     );
 
     // ウィザードJS

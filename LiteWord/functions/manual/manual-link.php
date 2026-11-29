@@ -11,12 +11,13 @@ if ( !defined( 'ABSPATH' ) ) exit;
  *
  * 🚨 メニューのスラッグ 'lw-manual-viewer' は変えないこと。
  *    ①ダッシュボード左の「動画マニュアル」ボタン（dashboard_top/index.php）
- *    ②お知らせ欄の「動画マニュアル」ボタン（components/news-widget/news-widget.php）
- *    ③お問い合わせフォーム画面の「解説動画」リンク（functions/mail_form/form_list.php）
- *    ④AIヒント（dashboard_top/dashboard-ai-hints.json の layout.sidebar.buttons と components.newsWidget）
- *    ⑤AI向けインデックス（テーマ直下 ai-index.json の aiResources.videoManual）
+ *    ②お問い合わせフォーム画面の「解説動画」リンク（functions/mail_form/form_list.php）
+ *    ③AIヒント（dashboard_top/dashboard-ai-hints.json の layout.sidebar.buttons）
+ *    ④AI向けインデックス（テーマ直下 ai-index.json の aiResources.videoManual）
  *    がこのスラッグを指しているため、変えると既存の導線が全部リンク切れになる。
- *    ⚠️ ①②は定数ではなく文字列で持っている（manual/ は functions/index.php で
+ *    （お知らせ欄の「動画マニュアル」ボタン（dashboard_top/components/news-widget）も指していたが、
+ *      どこにも出していなかったので 2.7.1 で消した）
+ *    ⚠️ ①は定数ではなく文字列で持っている（manual/ は functions/index.php で
  *       dashboard_top より後に読まれるため、定数にすると読み込み順次第で未定義定数になる）。
  */
 

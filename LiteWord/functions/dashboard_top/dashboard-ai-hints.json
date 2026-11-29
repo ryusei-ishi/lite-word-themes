@@ -2,11 +2,11 @@
 	"_meta": {
 		"description": "LiteWordダッシュボードトップ画面とカスタムブロック挿入UIのAI向けメタ情報。管理画面で最初に目にする画面の構成・機能・コンポーネントをAIが理解するためのファイル。WordPressの動作には一切影響しない。",
 		"version": "1.0",
-		"lastUpdated": "2026-09-05"
+		"lastUpdated": "2026-11-29"
 	},
 	"feature": {
 		"title": "ダッシュボードトップ・カスタムブロック挿入UI",
-		"aiDescription": "WordPress管理画面のダッシュボード（index.php）をLiteWord専用にカスタマイズする機能。WordPress標準ウィジェットを削除し、サイト制作ウィザード、サイト構造ツリー、お知らせ、SEOセルフチェック、タスク管理、ブロック挿入UIを統合した独自のダッシュボードを表示する。サイドバー＋メインコンテンツの2カラム構成。",
+		"aiDescription": "WordPress管理画面のダッシュボード（index.php）をLiteWord専用にカスタマイズする機能。WordPress標準ウィジェットを削除し、サイト制作ウィザード、サイト構造ツリー、SEOセルフチェック、タスク管理、ブロック挿入UIを統合した独自のダッシュボードを表示する。サイドバー＋メインコンテンツの2カラム構成。",
 		"userGuide": "LiteWordテーマをインストールすると、WordPressのダッシュボードが専用画面に置き換わる。初めてのユーザーはサイト制作ウィザードに沿って設定を進めることで、SEOに強いサイトを構築できる。"
 	},
 	"layout": {
@@ -114,16 +114,6 @@
 				"lw_create_page_from_map": "空いた場所への右クリックから新規固定ページ（下書き）を作成"
 			},
 			"userGuide": "サイト全体のページ構造を視覚的に確認・整理できる。ノードをドラッグして好きな位置に配置でき、親子関係も他ノードへドロップして変更できる（「変更を保存」ボタンを押すまで確定しない）。空いた場所を右クリックすればその場で新しいページを作成できる。"
-		},
-		"newsWidget": {
-			"title": "お知らせウィジェット",
-			"file": "components/news-widget/news-widget.php",
-			"aiDescription": "LiteWordからのお知らせを表示するウィジェット。公式サイト・お問い合わせ・動画マニュアル（クロラボへの案内ページ）へのリンクボタン付き。お知らせデータは lw_dashboard_news_items フィルターでカスタマイズ可能。",
-			"links": {
-				"officialSite": "https://lite-word.com/",
-				"contact": "https://lite-word.com/cf/",
-				"videoManual": "admin.php?page=lw-manual-viewer"
-			}
 		},
 		"instructions": {
 			"title": "タスク管理（指示・コメント機能）",
