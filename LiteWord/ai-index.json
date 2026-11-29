@@ -2,7 +2,7 @@
 	"_meta": {
 		"description": "LiteWordテーマのAI向け情報インデックス。AIキャラクターはまずこのファイルを読んで、テーマの全体像と各メタ情報の在処を把握すること。",
 		"version": "1.4",
-		"lastUpdated": "2026-10-06",
+		"lastUpdated": "2026-11-29",
 		"usage": "このファイルはテーマのルートディレクトリに配置される。AIがLiteWordテーマについて理解するための入口（目次）として機能する。WordPressの動作には一切影響しない。"
 	},
 	"theme": {
@@ -98,7 +98,7 @@
 			"notes": " 業種セット（サイトまるごと）は8業種54ページ: 士業16 / 美容・エステ12（通常6＋明朝6）/ 医療2 / 建築・工務店6 / スクール・教室6 / 不動産6 / アフィリエイト・比較6。lite-word.com に全ページのデモがあり、登録簿の preview_url がその行き先になっている（空にすると一覧からカードが消える）。"
 		},
 		"dashboard": {
-			"description": "ダッシュボードトップ＋カスタムブロック挿入UI。サイト制作ウィザード・タスク管理・SEOセルフチェック・お知らせ・ブロック挿入パネル。サイドバーから「サイト構造」「動画マニュアル」など各機能へのリンクを出す。",
+			"description": "ダッシュボードトップ＋カスタムブロック挿入UI。サイト制作ウィザード・タスク管理・SEOセルフチェック・ブロック挿入パネル。サイドバーから「サイト構造」「動画マニュアル」など各機能へのリンクを出す。",
 			"location": "functions/dashboard_top/dashboard-ai-hints.json"
 		},
 		"siteStructure": {
@@ -111,7 +111,7 @@
 			"description": "動画マニュアル。テーマ内蔵の文章マニュアル（旧 contents.php ＋ pages/*.php・13ページ）は 2026-09-05 に廃止し、学習アプリ『クロラボ』の「LiteWordの使い方」（メニュー18・全67レッスン）へ移設した。テーマに残るのは移設を伝えてリンクへ送る案内ページ1枚だけ（管理画面「動画マニュアル」・admin.php?page=lw-manual-viewer・権限 manage_options）。",
 			"location": "functions/manual/manual-link.php",
 			"externalUrl": "https://app.kurosuta.supologe.com/menu/18",
-			"notes": "⚠️ 視聴にはクロラボへの登録が必要（登録も動画も無料）。／メニューのスラッグ lw-manual-viewer は5箇所から参照されているので変えない（参照元の一覧は manual-link.php の冒頭コメント）。／別物の「マニュアル」（edit.php?post_type=lw_manual＝納品用のカスタム投稿タイプ）とは無関係。／AIチャットが根拠にするマニュアルもこれではなく lite-word.com の /manual/ ページ。"
+			"notes": "⚠️ 視聴にはクロラボへの登録が必要（登録も動画も無料）。／メニューのスラッグ lw-manual-viewer は4箇所から参照されているので変えない（参照元の一覧は manual-link.php の冒頭コメント）。／別物の「マニュアル」（edit.php?post_type=lw_manual＝納品用のカスタム投稿タイプ）とは無関係。／AIチャットが根拠にするマニュアルもこれではなく lite-word.com の /manual/ ページ。"
 		},
 		"markdownPaste": {
 			"description": "マークダウンを貼って記事にする機能。投稿・固定ページの編集画面にサイドバー「マークダウンを貼る」を出し、フロントマターと拡張記法（:::）を LiteWord のブロックに変換する。変換はすべてブラウザ内で完結する。",
