@@ -269,7 +269,7 @@
     // カラー・フォント設定モーダル
     const ColorFontModal = {
         init: function() {
-            // ステップ3をクリックでモーダルを開く
+            // ステップ4（カラー・フォント設定）をクリックでモーダルを開く
             $('#lw-step-color-font').on('click', function(e) {
                 e.preventDefault();
                 Modal.open('lw-color-font-modal');
