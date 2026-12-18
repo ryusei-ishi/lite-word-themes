@@ -24,7 +24,10 @@ get_template_part('templates/drawer/index');
     ?>
     <?php
         // カテゴリーページ本文（カテゴリーの設定で「一覧の下」を選んだときだけ、ここに出る）
-        get_template_part('templates/archive/body/index', null, array( 'position' => 'bottom' ));
+        // 「下」を選んだカテゴリーだけで呼ぶ（部品を子テーマで写している人の、ほかのページの読み込みを今までと同じにするため）
+        if ( is_category() && get_term_meta( get_queried_object_id(), 'category_long_description_position', true ) === 'bottom' ) {
+            get_template_part('templates/archive/body/index', null, array( 'position' => 'bottom' ));
+        }
     ?>
 </main>
 <?php
