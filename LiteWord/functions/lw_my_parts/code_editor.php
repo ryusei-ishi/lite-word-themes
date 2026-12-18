@@ -2356,9 +2356,9 @@ function lw_parts_shortcode_column_style() {
 		return;
 	}
 	echo '<style>
-		.column-parts_shortcode { width: 260px; }
+		.column-parts_shortcode { width: 330px; }
 		.lw-parts-shortcode { display: flex; gap: 6px; align-items: center; }
-		.lw-parts-shortcode__input { flex: 1; min-width: 0; font-family: Consolas, Monaco, monospace; font-size: 12px; background: #f6f7f7; }
+		.lw-parts-shortcode__input { flex: 1; min-width: 230px; font-family: Consolas, Monaco, monospace; font-size: 12px; background: #f6f7f7; }
 		.lw-parts-shortcode__note { margin: 4px 0 0; font-size: 11px; color: #646970; }
 	</style>';
 }
