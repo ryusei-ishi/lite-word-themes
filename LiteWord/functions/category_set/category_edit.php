@@ -263,6 +263,19 @@ function lw_add_category_layout_field( $term ) {
 	</td>
 </tr>
 
+<!-- ▼ カテゴリーページ本文の表示位置 -->
+<tr class="form-field">
+	<th scope="row"><label for="category_long_description_position">カテゴリーページ本文の表示位置</label></th>
+	<td>
+		<?php $long_description_position = get_term_meta( $term->term_id, 'category_long_description_position', true ); ?>
+		<select name="category_long_description_position" id="category_long_description_position">
+			<option value=""       <?php selected( $long_description_position, '' );       ?>>投稿一覧の上（初期設定）</option>
+			<option value="bottom" <?php selected( $long_description_position, 'bottom' ); ?>>投稿一覧の下</option>
+		</select>
+		<p class="description">上の「カテゴリーページ本文」を、投稿一覧（ページ送りを含む）の上と下のどちらに出すかを選びます。2ページ目以降のページにも同じ位置に出ます。</p>
+	</td>
+</tr>
+
 <!-- ▼ SEO用タイトル -->
 <tr class="form-field">
 	<th scope="row"><label for="category_seo_title">SEO用タイトル（titleタグ）</label></th>
@@ -364,6 +377,15 @@ function lw_save_category_layout( $term_id ) {
 		'category_redirect_from_url' => 'esc_url_raw',      // ★ 追加
 		'category_toc_switch'        => 'sanitize_text_field',
 	];
+
+	/* カテゴリーページ本文の表示位置（'' = 一覧の上・'bottom' = 一覧の下。それ以外の値は保存しない） */
+	if ( isset( $_POST['category_long_description_position'] ) ) {
+		if ( $_POST['category_long_description_position'] === 'bottom' ) {
+			update_term_meta( $term_id, 'category_long_description_position', 'bottom' );
+		} else {
+			delete_term_meta( $term_id, 'category_long_description_position' );
+		}
+	}
 
 	foreach ( $meta_map as $field => $callback ) {
 		if ( isset( $_POST[ $field ] ) ) {

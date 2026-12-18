@@ -14,13 +14,17 @@ get_template_part('templates/drawer/index');
         }
     ?>
     <?php get_template_part('templates/archive/cat_common_content/index'); ?>
-    <?php get_template_part('templates/archive/body/index'); ?>
+    <?php get_template_part('templates/archive/body/index', null, array( 'position' => 'top' )); ?>
     <?php get_template_part('templates/archive/post_list/index'); ?>
     <?php
         // 会員用のログアウト（一覧の下）
         if ( function_exists( 'lw_membership_logout_box' ) ) {
             lw_membership_logout_box( 'bottom' );
         }
+    ?>
+    <?php
+        // カテゴリーページ本文（カテゴリーの設定で「一覧の下」を選んだときだけ、ここに出る）
+        get_template_part('templates/archive/body/index', null, array( 'position' => 'bottom' ));
     ?>
 </main>
 <?php
