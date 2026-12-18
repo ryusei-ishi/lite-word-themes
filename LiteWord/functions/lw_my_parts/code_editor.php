@@ -2325,10 +2325,74 @@ function lw_add_editor_mode_column( $columns ) {
 	foreach ( $columns as $key => $value ) {
 		$new_columns[ $key ] = $value;
 		if ( $key === 'title' ) {
-			$new_columns['editor_mode'] = '編集モード';
+			$new_columns['editor_mode']     = '編集モード';
+			$new_columns['parts_shortcode'] = 'ショートコード';
 		}
 	}
 	return $new_columns;
+}
+
+/* 一覧の「ショートコード」列：ページに入れるときの形をそのまま出す（通常・コードどちらのモードでも同じ形） */
+add_action( 'manage_lw_my_parts_posts_custom_column', 'lw_display_parts_shortcode_column', 10, 2 );
+function lw_display_parts_shortcode_column( $column, $post_id ) {
+	if ( $column !== 'parts_shortcode' ) {
+		return;
+	}
+	$shortcode = sprintf( '[my_parts_content id="%d"]', absint( $post_id ) );
+	echo '<div class="lw-parts-shortcode">';
+	echo '<input type="text" readonly class="lw-parts-shortcode__input" value="' . esc_attr( $shortcode ) . '" aria-label="' . esc_attr( get_the_title( $post_id ) . ' のショートコード' ) . '">';
+	echo '<button type="button" class="button button-small lw-parts-shortcode__copy">コピー</button>';
+	echo '</div>';
+	if ( 'publish' !== get_post_status( $post_id ) ) {
+		echo '<p class="lw-parts-shortcode__note">下書きのままでも、管理者がページに置くと表示されます</p>';
+	}
+}
+
+/* 一覧画面だけ：列の幅・欄の見た目と、コピーの動き */
+add_action( 'admin_head-edit.php', 'lw_parts_shortcode_column_style' );
+function lw_parts_shortcode_column_style() {
+	$screen = get_current_screen();
+	if ( ! $screen || $screen->post_type !== 'lw_my_parts' ) {
+		return;
+	}
+	echo '<style>
+		.column-parts_shortcode { width: 260px; }
+		.lw-parts-shortcode { display: flex; gap: 6px; align-items: center; }
+		.lw-parts-shortcode__input { flex: 1; min-width: 0; font-family: Consolas, Monaco, monospace; font-size: 12px; background: #f6f7f7; }
+		.lw-parts-shortcode__note { margin: 4px 0 0; font-size: 11px; color: #646970; }
+	</style>';
+}
+
+add_action( 'admin_footer-edit.php', 'lw_parts_shortcode_column_script' );
+function lw_parts_shortcode_column_script() {
+	$screen = get_current_screen();
+	if ( ! $screen || $screen->post_type !== 'lw_my_parts' ) {
+		return;
+	}
+	?>
+<script>
+document.addEventListener('click', function (e) {
+	var input = e.target.closest('.lw-parts-shortcode__input');
+	if (input) { input.select(); return; }
+
+	var btn = e.target.closest('.lw-parts-shortcode__copy');
+	if (!btn) return;
+	var field = btn.parentNode.querySelector('.lw-parts-shortcode__input');
+	if (!field) return;
+	field.select();
+	var done = function () {
+		btn.textContent = 'コピーしました';
+		setTimeout(function () { btn.textContent = 'コピー'; }, 1500);
+	};
+	if (navigator.clipboard && navigator.clipboard.writeText) {
+		navigator.clipboard.writeText(field.value).then(done, function () { document.execCommand('copy'); done(); });
+	} else {
+		document.execCommand('copy');
+		done();
+	}
+});
+</script>
+	<?php
 }
 
 add_action( 'manage_lw_my_parts_posts_custom_column', 'lw_display_editor_mode_column', 10, 2 );
