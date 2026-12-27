@@ -422,6 +422,13 @@ function lw_output_seo_meta_tags() {
 
 		lw_output_sns_common_tags( $seo_description, get_term_link( $term ) );
 
+	/* ===== タグアーカイブ ===== */
+	} elseif ( is_tag() ) {
+
+		/* noindex */
+		if ( get_term_meta( get_queried_object_id(), 'lw_tag_noindex', true ) === 'noindex' )
+			echo '<meta name="robots" content="noindex,follow">' . "\n";
+
 	/* ===== 投稿ページ（is_home: /blog/ 等） ===== */
 	} elseif ( is_home() ) {
 

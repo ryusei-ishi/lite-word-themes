@@ -46,6 +46,7 @@ class LW_SEO_Sitemap_Control {
 			'updated_at' => current_time( 'mysql' ),
 			'posts'      => [],
 			'categories' => [],
+			'tags'       => [],
 			'users'      => [],
 			'posts_by_category' => []
 		];
@@ -67,6 +68,15 @@ class LW_SEO_Sitemap_Control {
 			   AND meta_value = 'noindex'"
 		);
 		$cache_data['categories'] = array_map( 'intval', $noindex_categories );
+
+		// 2-2. noindex設定されたタグを取得
+		$noindex_tags = $wpdb->get_col(
+			"SELECT term_id 
+			 FROM {$wpdb->termmeta} 
+			 WHERE meta_key = 'lw_tag_noindex' 
+			   AND meta_value = 'noindex'"
+		);
+		$cache_data['tags'] = array_map( 'intval', $noindex_tags );
 
 		// 3. noindex設定されたユーザーを取得（デフォルトがnoindex）
 		$all_users = $wpdb->get_col("SELECT ID FROM {$wpdb->users}");
@@ -177,19 +187,21 @@ class LW_SEO_Sitemap_Control {
 	}
 
 	/**
-	 * サイトマップクエリからカテゴリーを除外
+	 * サイトマップクエリからカテゴリー・タグを除外
 	 */
 	public static function exclude_noindex_categories_from_query( $args, $taxonomy ) {
-		if ( $taxonomy !== 'category' ) {
+		$cache_keys = [ 'category' => 'categories', 'post_tag' => 'tags' ];
+		if ( ! isset( $cache_keys[ $taxonomy ] ) ) {
 			return $args;
 		}
 		
 		$cache = self::get_noindex_cache();
 		
-		if ( ! empty( $cache['categories'] ) ) {
+		$noindex_terms = $cache[ $cache_keys[ $taxonomy ] ] ?? [];
+		if ( ! empty( $noindex_terms ) ) {
 			// 既存の exclude と結合
 			$existing_excludes = isset( $args['exclude'] ) ? (array) $args['exclude'] : [];
-			$args['exclude'] = array_merge( $existing_excludes, $cache['categories'] );
+			$args['exclude'] = array_merge( $existing_excludes, $noindex_terms );
 			$args['exclude'] = array_unique( $args['exclude'] );
 		}
 		

@@ -35,7 +35,7 @@
 				"slug": "lw_seo_settings_menu_page_sitemap_set",
 				"title": "サイトマップ管理",
 				"file": "sitemap_control_setting.php",
-				"aiDescription": "サイトマップの詳細管理。更新頻度・優先度・除外設定・画像サイトマップ・Ping通知・キャッシュ・llms.txt生成を設定する。プレミアム限定機能。",
+				"aiDescription": "検索に出す/出さないの一覧管理、サイトマップから外す種類の設定、llms.txtの作成を行う。プレミアム限定機能。",
 				"premiumOnly": true
 			}
 		]
@@ -446,114 +446,27 @@
 		}
 	},
 	"sitemapSettings": {
-		"aiDescription": "WordPressのコアサイトマップ（wp-sitemap.xml）を拡張制御する機能。noindex設定されたページの自動除外、更新頻度・優先度のカスタマイズ、Ping通知、キャッシュ管理を行う。",
-		"userGuide": "サイトマップ管理ページ（sitemap_control_setting.php）で設定する。プレミアム限定機能。",
+		"aiDescription": "サイトマップはWordPressの標準機能（wp-sitemap.xml）が出力する。LiteWordは、noindexにしたページの自動除外（無料）と、種類ごとの除外（プレミアム）を加える。",
+		"userGuide": "「Lw SEO設定」→「サイトマップ設定」で設定する。この画面はプレミアム限定。noindexにしたページの自動除外は無料でも動く。",
 		"premiumOnly": true,
 		"sourceFiles": [
 			"sitemap_control_setting.php（管理画面UI）",
-			"sitemap_settings_class.php（LW_Sitemap_Settingsクラス）",
-			"sitemap_control_functions.php（LW_SEO_Sitemap_Controlクラス）",
-			"sitemap_ajax_hooks.php（Ajax処理・自動Ping）"
+			"sitemap_exclude.php（LW_Sitemap_Excludeクラス・種類ごとの除外）",
+			"sitemap_exclude_notice.php（LW_Sitemap_Exclude_Noticeクラス・前に除外を選んでいたサイトに出す選び直しの案内）",
+			"sitemap_settings_class.php（LW_Sitemap_Settingsクラス・llms.txt）",
+			"sitemap_control_functions.php（LW_SEO_Sitemap_Controlクラス・noindexの除外）",
+			"sitemap_ajax_hooks.php（Ajax処理）"
 		],
-		"optionKey": "lw_sitemap_settings",
+		"optionKey": "lw_sitemap_exclude",
 		"settings": {
-			"changefreq": {
-				"aiDescription": "ページ種別ごとのサイトマップ更新頻度ヒント。検索エンジンへの参考情報。",
-				"defaults": {
-					"homepage": "daily",
-					"post": "weekly",
-					"page": "monthly",
-					"category": "weekly",
-					"post_tag": "monthly",
-					"author": "yearly"
-				}
+			"password": {
+				"aiDescription": "パスワード保護されたページをサイトマップから外すか（デフォルト: false）"
 			},
-			"priority": {
-				"aiDescription": "ページ種別ごとのサイトマップ優先度（0.0〜1.0）。検索エンジンへの参考情報。",
-				"defaults": {
-					"homepage": "1.0",
-					"post": "0.8",
-					"page": "0.6",
-					"category": "0.5",
-					"post_tag": "0.3",
-					"author": "0.3"
-				}
+			"post_types": {
+				"aiDescription": "サイトマップから外すカスタム投稿タイプ（デフォルト: なし）"
 			},
-			"exclude": {
-				"aiDescription": "サイトマップからの除外設定。",
-				"settings": {
-					"post_formats": {
-						"aiDescription": "除外する投稿フォーマット"
-					},
-					"post_types": {
-						"aiDescription": "除外する投稿タイプ"
-					},
-					"exclude_media": {
-						"aiDescription": "メディア（添付ファイル）を除外するか（デフォルト: true）"
-					},
-					"exclude_password": {
-						"aiDescription": "パスワード保護ページを除外するか（デフォルト: true）"
-					}
-				}
-			},
-			"images": {
-				"aiDescription": "画像サイトマップの設定。",
-				"settings": {
-					"include_images": {
-						"aiDescription": "画像をサイトマップに含めるか（デフォルト: true）"
-					},
-					"include_featured": {
-						"aiDescription": "アイキャッチ画像を含めるか（デフォルト: true）"
-					},
-					"include_captions": {
-						"aiDescription": "画像キャプションを含めるか（デフォルト: true）"
-					}
-				}
-			},
-			"ping": {
-				"aiDescription": "検索エンジンへのPing通知設定。",
-				"settings": {
-					"google_ping": {
-						"aiDescription": "Googleへのping送信（デフォルト: true）"
-					},
-					"bing_ping": {
-						"aiDescription": "Bingへのping送信（デフォルト: true）"
-					},
-					"auto_ping": {
-						"aiDescription": "自動Ping送信（デフォルト: true）"
-					},
-					"ping_on_publish": {
-						"aiDescription": "投稿公開時の自動Ping送信（デフォルト: true）"
-					}
-				}
-			},
-			"cache": {
-				"aiDescription": "サイトマップキャッシュの設定。",
-				"settings": {
-					"enable_cache": {
-						"aiDescription": "キャッシュを有効にするか（デフォルト: true）"
-					},
-					"cache_lifetime": {
-						"aiDescription": "キャッシュ有効期間（秒、デフォルト: 86400=24時間）"
-					},
-					"auto_regenerate": {
-						"aiDescription": "投稿公開時にキャッシュを自動再生成するか（デフォルト: true）"
-					}
-				}
-			},
-			"advanced": {
-				"aiDescription": "サイトマップの高度な設定。",
-				"settings": {
-					"add_to_robots": {
-						"aiDescription": "robots.txtにサイトマップURLを追加するか（デフォルト: true）"
-					},
-					"enable_xsl": {
-						"aiDescription": "XSLスタイルシートを有効にするか（デフォルト: true）。人間が見やすい形式で表示。"
-					},
-					"include_lastmod": {
-						"aiDescription": "最終更新日をサイトマップに含めるか（デフォルト: true）"
-					}
-				}
+			"post_formats": {
+				"aiDescription": "サイトマップから外す投稿フォーマット（デフォルト: なし）。テーマが投稿フォーマットに対応しているときだけ画面に出る"
 			}
 		},
 		"noindexSitemapExclusion": {
@@ -562,6 +475,7 @@
 			"excludeTargets": [
 				"seo_noindex='noindex'の投稿・固定ページ",
 				"category_noindex='noindex'のカテゴリー",
+				"lw_tag_noindex='noindex'のタグ",
 				"noindexカテゴリーに属する投稿（自動連動除外）",
 				"user_noindex!='follow'のユーザー（デフォルトで全ユーザーnoindex）"
 			],
@@ -570,12 +484,12 @@
 				"投稿保存時（save_post）",
 				"カテゴリー編集時（edited_category）",
 				"Ajax経由のnoindex切替時",
-				"手動再構築ボタン"
+				"サイトマップ設定の「除外リストを作り直す」ボタン"
 			]
 		}
 	},
 	"llmsTxtSettings": {
-		"aiDescription": "llms.txt（AI/LLMクローラー向けガイドラインファイル）の生成機能。サイトマップ管理画面に統合されている。",
+		"aiDescription": "llms.txt（AI向けの案内ファイル）を作成する機能。サイトマップ設定の画面のボタンで作成する。AIに読んでほしい範囲を伝えるだけで、アクセスを止める働きはない。断りたいときは robots.txt に書く。",
 		"premiumOnly": true,
 		"sourceFile": "sitemap_settings_class.php",
 		"outputFile": "llms.txt（ルートディレクトリ）",
@@ -585,11 +499,11 @@
 				"type": "boolean"
 			},
 			"allow_ai_crawling": {
-				"aiDescription": "AIクローリングの全体許可/拒否（デフォルト: true）。falseの場合、全AIクローラーを拒否する。",
+				"aiDescription": "全体に「読んでよい」と書くか（デフォルト: true）。falseの場合、すべてのAIに「読まないでほしい」（Disallow）と書く。",
 				"type": "boolean"
 			},
 			"allowed_agents": {
-				"aiDescription": "AIエージェントごとの許可/拒否設定。",
+				"aiDescription": "「読んでよい」と書くAI。印を外したAIには「読まないでほしい」（Disallow）と書く。",
 				"defaults": {
 					"GPTBot": true,
 					"ChatGPT-User": true,
@@ -599,7 +513,7 @@
 				}
 			},
 			"disallowed_paths": {
-				"aiDescription": "AIクローラーに対する除外パス。",
+				"aiDescription": "AIに読まないでほしい場所のパス。",
 				"defaults": [
 					"/wp-admin/",
 					"/wp-includes/",
@@ -618,9 +532,6 @@
 				"aiDescription": "サイトマップ参照の追加（デフォルト: true）。llms.txtにSitemap行を出力する。",
 				"type": "boolean"
 			}
-		},
-		"autoRegeneration": {
-			"aiDescription": "投稿公開時にllms.txtを自動再生成する（cache.auto_regenerateがtrueの場合）。publish_postフックで実行。"
 		}
 	},
 	"redirectSettings": {
@@ -780,12 +691,12 @@
 		"premiumOnlyFeatures": [
 			{
 				"feature": "サイトマップ詳細管理",
-				"description": "更新頻度・優先度・除外設定・Ping通知・キャッシュ管理",
+				"description": "検索に出す/出さないの一覧管理・サイトマップから外す種類の設定",
 				"file": "sitemap_control_setting.php"
 			},
 			{
 				"feature": "llms.txt生成",
-				"description": "AIクローラー向けガイドラインファイルの自動生成・管理",
+				"description": "AI向けの案内ファイルをボタンで作成",
 				"file": "sitemap_settings_class.php"
 			},
 			{
@@ -798,7 +709,7 @@
 		"freeFeatures": [
 			"タイトルタグ構成設定（全ページ種別）",
 			"メタディスクリプション設定",
-			"noindex設定（投稿・固定ページ・カテゴリー・著者）",
+			"noindex設定（投稿・固定ページ・カテゴリー）",
 			"canonical URL設定",
 			"OGP画像・SNS連携設定",
 			"Google Analytics / GTM連携",

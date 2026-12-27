@@ -7,6 +7,8 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 // 必要なクラスの読み込み
 require_once get_template_directory() . '/functions/seo/sitemap_settings_class.php';
+require_once get_template_directory() . '/functions/seo/sitemap_exclude.php';
+require_once get_template_directory() . '/functions/seo/sitemap_exclude_notice.php';
 
 // プレミアム契約チェック
 $is_premium = defined( 'LW_HAS_SUBSCRIPTION' ) && LW_HAS_SUBSCRIPTION === true;
@@ -47,85 +49,49 @@ if ( ! $is_premium ) : ?>
     return;
 endif;
 
-// 設定保存処理
-if ( isset( $_POST['lw_sitemap_settings_nonce'] ) && wp_verify_nonce( $_POST['lw_sitemap_settings_nonce'], 'lw_sitemap_settings' ) ) {
-    $new_settings = [
-        'changefreq' => $_POST['changefreq'] ?? [],
-        'priority' => $_POST['priority'] ?? [],
-        'exclude' => $_POST['exclude'] ?? [],
-        'images' => $_POST['images'] ?? [],
-        'ping' => $_POST['ping'] ?? [],
-        'cache' => $_POST['cache'] ?? [],
-        'advanced' => $_POST['advanced'] ?? []
-    ];
-    
-    LW_Sitemap_Settings::save_settings( $new_settings );
-    echo '<div class="notice notice-success"><p>設定を保存しました。</p></div>';
+// 知らせに WordPress の .notice は使わない（assets/css/admin.css が、.none_plugin_message のある画面の .notice を隠すため）
+$saved_message = '';
+$saved_is_warn = false;
+
+// 除外設定の保存
+if ( isset( $_POST['lw_sitemap_exclude_nonce'] ) && wp_verify_nonce( $_POST['lw_sitemap_exclude_nonce'], 'lw_sitemap_exclude' ) ) {
+    LW_Sitemap_Exclude::save( $_POST['sitemap_exclude'] ?? [] );
+    $saved_message = '除外設定を保存しました。';
 }
-// サイトマップ管理画面の上部、保存処理部分に追加
-if (isset($_POST['lw_llms_settings_nonce']) && wp_verify_nonce($_POST['lw_llms_settings_nonce'], 'lw_llms_settings')) {
-    
-    // llms.txt設定の保存
-    if (isset($_POST['save_llms_settings']) || isset($_POST['generate_llms_txt'])) {
-        $settings = LW_Sitemap_Settings::get_settings();
-        
-        // llms設定の更新
-        $settings['llms'] = [
-            'enable_llms_txt' => isset($_POST['llms']['enable_llms_txt']),
-            'allow_ai_crawling' => isset($_POST['llms']['allow_ai_crawling']),
-            'allowed_agents' => $_POST['llms']['allowed_agents'] ?? [],
-            'disallowed_paths' => array_filter(array_map('trim', explode("\n", $_POST['llms']['disallowed_paths'] ?? ''))),
-            'crawl_delay' => intval($_POST['llms']['crawl_delay'] ?? 1),
-            'custom_rules' => sanitize_textarea_field($_POST['llms']['custom_rules'] ?? ''),
-            'sitemap_reference' => isset($_POST['llms']['sitemap_reference']),
-        ];
-        
-        LW_Sitemap_Settings::save_settings($settings);
-        
-        // llms.txtを生成
-        if (isset($_POST['generate_llms_txt'])) {
-            if (LW_Sitemap_Settings::generate_llms_txt()) {
-                echo '<div class="notice notice-success"><p>llms.txtを生成しました。</p></div>';
-            } else {
-                echo '<div class="notice notice-error"><p>llms.txtの生成に失敗しました。書き込み権限を確認してください。</p></div>';
-            }
+
+// llms.txt の設定の保存と作成
+if ( isset( $_POST['lw_llms_settings_nonce'] ) && wp_verify_nonce( $_POST['lw_llms_settings_nonce'], 'lw_llms_settings' ) ) {
+    $llms = LW_Sitemap_Settings::normalize_llms( $_POST['llms'] ?? [] );
+    LW_Sitemap_Settings::save_llms( $llms );
+    $saved_message = 'llms.txt の設定を保存しました。';
+
+    if ( isset( $_POST['generate_llms_txt'] ) ) {
+        if ( ! $llms['enable_llms_txt'] ) {
+            $saved_message = '設定を保存しました。「llms.txtファイルを有効にする」が外れているので、llms.txt は作成していません。';
+            $saved_is_warn = true;
+        } elseif ( LW_Sitemap_Settings::write_llms_txt( $llms ) ) {
+            $saved_message = 'llms.txt を作成しました。';
         } else {
-            echo '<div class="notice notice-success"><p>llms.txt設定を保存しました。</p></div>';
+            $saved_message = 'llms.txt を作成できませんでした。サーバーの書き込み権限を確認してください。';
+            $saved_is_warn = true;
         }
     }
 }
 
-// 投稿公開時にllms.txtも更新
-add_action('publish_post', function($post_id) {
-    $settings = LW_Sitemap_Settings::get_settings();
-    
-    // 自動更新が有効な場合
-    if ($settings['llms']['enable_llms_txt'] && $settings['cache']['auto_regenerate']) {
-        LW_Sitemap_Settings::generate_llms_txt();
-    }
-});
-// Ping送信処理
-if ( isset( $_POST['send_ping'] ) && wp_verify_nonce( $_POST['ping_nonce'] ?? '', 'send_ping' ) ) {
-    $results = LW_Sitemap_Settings::send_ping();
-    $success = array_filter( $results );
-    if ( count( $success ) > 0 ) {
-        echo '<div class="notice notice-success"><p>Ping送信に成功しました。</p></div>';
-    } else {
-        echo '<div class="notice notice-error"><p>Ping送信に失敗しました。</p></div>';
-    }
+// 選び直しの案内を閉じる
+if ( isset( $_POST['lw_close_exclude_notice_nonce'] ) && wp_verify_nonce( $_POST['lw_close_exclude_notice_nonce'], 'lw_close_exclude_notice' ) ) {
+    LW_Sitemap_Exclude_Notice::close();
 }
 
-// キャッシュクリア処理
-if ( isset( $_POST['clear_cache'] ) && wp_verify_nonce( $_POST['cache_nonce'] ?? '', 'clear_cache' ) ) {
-    LW_Sitemap_Settings::clear_cache();
-    if ( class_exists( 'LW_SEO_Sitemap_Control' ) ) {
-        LW_SEO_Sitemap_Control::rebuild_noindex_cache();
-    }
-    echo '<div class="notice notice-success"><p>キャッシュをクリアしました。</p></div>';
+// 除外リストの作り直し
+if ( isset( $_POST['rebuild_noindex'] ) && wp_verify_nonce( $_POST['rebuild_noindex_nonce'] ?? '', 'rebuild_noindex' ) ) {
+    LW_SEO_Sitemap_Control::rebuild_noindex_cache();
+    $saved_message = '除外リストを作り直しました。';
 }
 
 // 現在の設定を取得
 $settings = LW_Sitemap_Settings::get_settings();
+$exclude  = LW_Sitemap_Exclude::get_settings();
 
 // ヘルパー関数
 if ( ! function_exists( 'lw_get_noindex_status' ) ) {
@@ -141,7 +107,7 @@ if ( ! function_exists( 'lw_get_noindex_status' ) ) {
                 return ( $value === 'noindex' );
                 
             case 'tag':
-                $value = get_term_meta( $id, 'term_noindex', true );
+                $value = get_term_meta( $id, 'lw_tag_noindex', true );
                 return ( $value === 'noindex' );
             
             case 'author':
@@ -350,7 +316,11 @@ function get_indexed_users_count() {
 <div class="wrap lw-sitemap-control">
     <div class="none_plugin_message"></div>
     <h1>サイトマップ管理</h1>
-    <p class="description">XMLサイトマップの詳細設定とインデックス管理を行います。</p>
+    <p class="description">検索に出すページと、サイトマップに載せるものを管理します。</p>
+    <?php if ( $saved_message !== '' ) : ?>
+    <div class="lw-seo-saved-notice<?php echo $saved_is_warn ? ' is-warn' : ''; ?>" role="status"><p><?php echo esc_html( $saved_message ); ?></p></div>
+    <?php endif; ?>
+    <?php LW_Sitemap_Exclude_Notice::render(); ?>
     
     <?php if ( $is_sitemap_disabled ) : ?>
     <div class="notice notice-warning">
@@ -386,8 +356,7 @@ function get_indexed_users_count() {
     <!-- メインタブ -->
     <div class="sitemap-tabs main-tabs">
         <button class="tab-button active" data-tab="index-control">インデックス制御</button>
-        <button class="tab-button" data-tab="basic-settings">基本設定</button>
-        <button class="tab-button" data-tab="advanced-settings">高度な設定</button>
+        <button class="tab-button" data-tab="exclude-settings">除外設定</button>
         <button class="tab-button" data-tab="llms-settings">🤖 llms.txt設定</button>
         <button class="tab-button" data-tab="tools">ツール</button>
     </div>
@@ -516,358 +485,56 @@ function get_indexed_users_count() {
             </div>
         </div>
         
-        <!-- 基本設定タブ -->
-        <div id="tab-basic-settings" class="tab-panel">
+        <!-- 除外設定タブ -->
+        <div id="tab-exclude-settings" class="tab-panel">
             <form method="post" action="">
-                <?php wp_nonce_field( 'lw_sitemap_settings', 'lw_sitemap_settings_nonce' ); ?>
+                <?php wp_nonce_field( 'lw_sitemap_exclude', 'lw_sitemap_exclude_nonce' ); ?>
                 
                 <div class="settings-section">
-                    <h3>更新頻度設定（changefreq）</h3>
-                    <p class="description">検索エンジンに対して、各ページの更新頻度の目安を通知します。</p>
+                    <h3>サイトマップから外す種類</h3>
+                    <p class="description">選んだものをサイトマップに載せません。検索結果に出したくないページは「インデックス制御」で noindex にしてください。</p>
                     
+                    <?php
+                    $post_type_choices   = LW_Sitemap_Exclude::get_post_type_choices();
+                    $post_format_choices = LW_Sitemap_Exclude::get_post_format_choices();
+                    ?>
                     <table class="form-table">
                         <tr>
-                            <th>トップページ</th>
-                            <td>
-                                <select name="changefreq[homepage]">
-                                    <option value="always" <?php selected( $settings['changefreq']['homepage'], 'always' ); ?>>常時</option>
-                                    <option value="hourly" <?php selected( $settings['changefreq']['homepage'], 'hourly' ); ?>>毎時</option>
-                                    <option value="daily" <?php selected( $settings['changefreq']['homepage'], 'daily' ); ?>>毎日</option>
-                                    <option value="weekly" <?php selected( $settings['changefreq']['homepage'], 'weekly' ); ?>>毎週</option>
-                                    <option value="monthly" <?php selected( $settings['changefreq']['homepage'], 'monthly' ); ?>>毎月</option>
-                                    <option value="yearly" <?php selected( $settings['changefreq']['homepage'], 'yearly' ); ?>>毎年</option>
-                                    <option value="never" <?php selected( $settings['changefreq']['homepage'], 'never' ); ?>>更新なし</option>
-                                </select>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>投稿</th>
-                            <td>
-                                <select name="changefreq[post]">
-                                    <option value="always" <?php selected( $settings['changefreq']['post'], 'always' ); ?>>常時</option>
-                                    <option value="hourly" <?php selected( $settings['changefreq']['post'], 'hourly' ); ?>>毎時</option>
-                                    <option value="daily" <?php selected( $settings['changefreq']['post'], 'daily' ); ?>>毎日</option>
-                                    <option value="weekly" <?php selected( $settings['changefreq']['post'], 'weekly' ); ?>>毎週</option>
-                                    <option value="monthly" <?php selected( $settings['changefreq']['post'], 'monthly' ); ?>>毎月</option>
-                                    <option value="yearly" <?php selected( $settings['changefreq']['post'], 'yearly' ); ?>>毎年</option>
-                                    <option value="never" <?php selected( $settings['changefreq']['post'], 'never' ); ?>>更新なし</option>
-                                </select>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>固定ページ</th>
-                            <td>
-                                <select name="changefreq[page]">
-                                    <option value="always" <?php selected( $settings['changefreq']['page'], 'always' ); ?>>常時</option>
-                                    <option value="hourly" <?php selected( $settings['changefreq']['page'], 'hourly' ); ?>>毎時</option>
-                                    <option value="daily" <?php selected( $settings['changefreq']['page'], 'daily' ); ?>>毎日</option>
-                                    <option value="weekly" <?php selected( $settings['changefreq']['page'], 'weekly' ); ?>>毎週</option>
-                                    <option value="monthly" <?php selected( $settings['changefreq']['page'], 'monthly' ); ?>>毎月</option>
-                                    <option value="yearly" <?php selected( $settings['changefreq']['page'], 'yearly' ); ?>>毎年</option>
-                                    <option value="never" <?php selected( $settings['changefreq']['page'], 'never' ); ?>>更新なし</option>
-                                </select>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>カテゴリー</th>
-                            <td>
-                                <select name="changefreq[category]">
-                                    <option value="always" <?php selected( $settings['changefreq']['category'], 'always' ); ?>>常時</option>
-                                    <option value="hourly" <?php selected( $settings['changefreq']['category'], 'hourly' ); ?>>毎時</option>
-                                    <option value="daily" <?php selected( $settings['changefreq']['category'], 'daily' ); ?>>毎日</option>
-                                    <option value="weekly" <?php selected( $settings['changefreq']['category'], 'weekly' ); ?>>毎週</option>
-                                    <option value="monthly" <?php selected( $settings['changefreq']['category'], 'monthly' ); ?>>毎月</option>
-                                    <option value="yearly" <?php selected( $settings['changefreq']['category'], 'yearly' ); ?>>毎年</option>
-                                    <option value="never" <?php selected( $settings['changefreq']['category'], 'never' ); ?>>更新なし</option>
-                                </select>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>タグ</th>
-                            <td>
-                                <select name="changefreq[post_tag]">
-                                    <option value="always" <?php selected( $settings['changefreq']['post_tag'], 'always' ); ?>>常時</option>
-                                    <option value="hourly" <?php selected( $settings['changefreq']['post_tag'], 'hourly' ); ?>>毎時</option>
-                                    <option value="daily" <?php selected( $settings['changefreq']['post_tag'], 'daily' ); ?>>毎日</option>
-                                    <option value="weekly" <?php selected( $settings['changefreq']['post_tag'], 'weekly' ); ?>>毎週</option>
-                                    <option value="monthly" <?php selected( $settings['changefreq']['post_tag'], 'monthly' ); ?>>毎月</option>
-                                    <option value="yearly" <?php selected( $settings['changefreq']['post_tag'], 'yearly' ); ?>>毎年</option>
-                                    <option value="never" <?php selected( $settings['changefreq']['post_tag'], 'never' ); ?>>更新なし</option>
-                                </select>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-                
-                <div class="settings-section">
-                    <h3>優先度設定（priority）</h3>
-                    <p class="description">0.0〜1.0の値で、サイト内での相対的な重要度を設定します。</p>
-                    
-                    <table class="form-table">
-                        <tr>
-                            <th>トップページ</th>
-                            <td>
-                                <input type="number" name="priority[homepage]" value="<?php echo esc_attr( $settings['priority']['homepage'] ); ?>" min="0" max="1" step="0.1" />
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>投稿</th>
-                            <td>
-                                <input type="number" name="priority[post]" value="<?php echo esc_attr( $settings['priority']['post'] ); ?>" min="0" max="1" step="0.1" />
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>固定ページ</th>
-                            <td>
-                                <input type="number" name="priority[page]" value="<?php echo esc_attr( $settings['priority']['page'] ); ?>" min="0" max="1" step="0.1" />
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>カテゴリー</th>
-                            <td>
-                                <input type="number" name="priority[category]" value="<?php echo esc_attr( $settings['priority']['category'] ); ?>" min="0" max="1" step="0.1" />
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>タグ</th>
-                            <td>
-                                <input type="number" name="priority[post_tag]" value="<?php echo esc_attr( $settings['priority']['post_tag'] ); ?>" min="0" max="1" step="0.1" />
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>投稿者</th>
-                            <td>
-                                <input type="number" name="priority[author]" value="<?php echo esc_attr( $settings['priority']['author'] ); ?>" min="0" max="1" step="0.1" />
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-                
-                <div class="settings-section">
-                    <h3>画像サイトマップ設定</h3>
-                    <p class="description">投稿内の画像をサイトマップに含める設定です。</p>
-                    
-                    <table class="form-table">
-                        <tr>
-                            <th>画像を含める</th>
+                            <th>パスワード保護</th>
                             <td>
                                 <label>
-                                    <input type="checkbox" name="images[include_images]" value="1" <?php checked( $settings['images']['include_images'], true ); ?> />
-                                    投稿内の画像をサイトマップに含める
+                                    <input type="checkbox" name="sitemap_exclude[password]" value="1" <?php checked( $exclude['password'] ); ?> />
+                                    パスワード保護されたページを外す
                                 </label>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>アイキャッチ画像</th>
-                            <td>
-                                <label>
-                                    <input type="checkbox" name="images[include_featured]" value="1" <?php checked( $settings['images']['include_featured'], true ); ?> />
-                                    アイキャッチ画像を含める
-                                </label>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>キャプション</th>
-                            <td>
-                                <label>
-                                    <input type="checkbox" name="images[include_captions]" value="1" <?php checked( $settings['images']['include_captions'], true ); ?> />
-                                    画像のキャプションを含める
-                                </label>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-                
-                <p class="submit">
-                    <input type="submit" class="button-primary" value="設定を保存" />
-                </p>
-            </form>
-        </div>
-        
-        <!-- 高度な設定タブ -->
-        <div id="tab-advanced-settings" class="tab-panel">
-            <form method="post" action="">
-                <?php wp_nonce_field( 'lw_sitemap_settings', 'lw_sitemap_settings_nonce' ); ?>
-                
-                <div class="settings-section">
-                    <h3>除外設定</h3>
-                    <p class="description">サイトマップから除外する項目の設定です。</p>
-                    
-                    <table class="form-table">
-                        <tr>
-                            <th>投稿フォーマット</th>
-                            <td>
-                                <?php
-                                $post_formats = get_theme_support( 'post-formats' );
-                                if ( $post_formats && is_array( $post_formats[0] ) ) :
-                                    foreach ( $post_formats[0] as $format ) :
-                                ?>
-                                <label style="display: block; margin-bottom: 5px;">
-                                    <input type="checkbox" name="exclude[post_formats][]" value="<?php echo $format; ?>" 
-                                        <?php checked( in_array( $format, $settings['exclude']['post_formats'] ?? [] ) ); ?> />
-                                    <?php echo ucfirst( $format ); ?>
-                                </label>
-                                <?php 
-                                    endforeach;
-                                else:
-                                    echo '<p style="color: #666;">投稿フォーマットが設定されていません</p>';
-                                endif;
-                                ?>
                             </td>
                         </tr>
                         <tr>
                             <th>カスタム投稿タイプ</th>
                             <td>
-                                <?php
-                                $custom_post_types = get_post_types( ['public' => true, '_builtin' => false] );
-                                if ( $custom_post_types ) :
-                                    foreach ( $custom_post_types as $cpt ) :
-                                        $cpt_obj = get_post_type_object( $cpt );
-                                ?>
+                                <?php foreach ( $post_type_choices as $name => $label ) : ?>
                                 <label style="display: block; margin-bottom: 5px;">
-                                    <input type="checkbox" name="exclude[post_types][]" value="<?php echo $cpt; ?>" 
-                                        <?php checked( in_array( $cpt, $settings['exclude']['post_types'] ?? [] ) ); ?> />
-                                    <?php echo $cpt_obj->labels->name; ?>
+                                    <input type="checkbox" name="sitemap_exclude[post_types][]" value="<?php echo esc_attr( $name ); ?>" <?php checked( in_array( $name, $exclude['post_types'], true ) ); ?> />
+                                    <?php echo esc_html( $label ); ?>
                                 </label>
-                                <?php 
-                                    endforeach;
-                                else:
-                                    echo '<p style="color: #666;">カスタム投稿タイプがありません</p>';
-                                endif;
-                                ?>
+                                <?php endforeach; ?>
+                                <?php if ( ! $post_type_choices ) : ?>
+                                <p style="color: #666;">カスタム投稿タイプがありません</p>
+                                <?php endif; ?>
                             </td>
                         </tr>
+                        <?php if ( $post_format_choices ) : ?>
                         <tr>
-                            <th>その他の除外</th>
+                            <th>投稿フォーマット</th>
                             <td>
+                                <?php foreach ( $post_format_choices as $name => $label ) : ?>
                                 <label style="display: block; margin-bottom: 5px;">
-                                    <input type="checkbox" name="exclude[exclude_media]" value="1" 
-                                        <?php checked( $settings['exclude']['exclude_media'] ?? false, true ); ?> />
-                                    メディア（添付ファイル）を除外
+                                    <input type="checkbox" name="sitemap_exclude[post_formats][]" value="<?php echo esc_attr( $name ); ?>" <?php checked( in_array( $name, $exclude['post_formats'], true ) ); ?> />
+                                    <?php echo esc_html( $label ); ?>
                                 </label>
-                                <label style="display: block; margin-bottom: 5px;">
-                                    <input type="checkbox" name="exclude[exclude_password]" value="1" 
-                                        <?php checked( $settings['exclude']['exclude_password'] ?? false, true ); ?> />
-                                    パスワード保護されたページを除外
-                                </label>
+                                <?php endforeach; ?>
                             </td>
                         </tr>
-                    </table>
-                </div>
-                
-                <div class="settings-section">
-                    <h3>自動通知設定</h3>
-                    <p class="description">検索エンジンへの自動通知設定です。</p>
-                    
-                    <table class="form-table">
-                        <tr>
-                            <th>Google通知</th>
-                            <td>
-                                <label>
-                                    <input type="checkbox" name="ping[google_ping]" value="1" <?php checked( $settings['ping']['google_ping'], true ); ?> />
-                                    Googleに自動でPing送信する
-                                </label>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>Bing通知</th>
-                            <td>
-                                <label>
-                                    <input type="checkbox" name="ping[bing_ping]" value="1" <?php checked( $settings['ping']['bing_ping'], true ); ?> />
-                                    Bingに自動でPing送信する
-                                </label>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>自動Ping</th>
-                            <td>
-                                <label>
-                                    <input type="checkbox" name="ping[auto_ping]" value="1" <?php checked( $settings['ping']['auto_ping'], true ); ?> />
-                                    サイトマップ更新時に自動でPing送信
-                                </label>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>投稿公開時</th>
-                            <td>
-                                <label>
-                                    <input type="checkbox" name="ping[ping_on_publish]" value="1" <?php checked( $settings['ping']['ping_on_publish'], true ); ?> />
-                                    新規投稿公開時にPing送信
-                                </label>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-                
-                <div class="settings-section">
-                    <h3>キャッシュ設定</h3>
-                    <p class="description">パフォーマンス向上のためのキャッシュ設定です。</p>
-                    
-                    <table class="form-table">
-                        <tr>
-                            <th>キャッシュ有効化</th>
-                            <td>
-                                <label>
-                                    <input type="checkbox" name="cache[enable_cache]" value="1" <?php checked( $settings['cache']['enable_cache'], true ); ?> />
-                                    サイトマップのキャッシュを有効にする
-                                </label>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>キャッシュ有効期限</th>
-                            <td>
-                                <select name="cache[cache_lifetime]">
-                                    <option value="3600" <?php selected( $settings['cache']['cache_lifetime'], 3600 ); ?>>1時間</option>
-                                    <option value="21600" <?php selected( $settings['cache']['cache_lifetime'], 21600 ); ?>>6時間</option>
-                                    <option value="43200" <?php selected( $settings['cache']['cache_lifetime'], 43200 ); ?>>12時間</option>
-                                    <option value="86400" <?php selected( $settings['cache']['cache_lifetime'], 86400 ); ?>>24時間</option>
-                                    <option value="604800" <?php selected( $settings['cache']['cache_lifetime'], 604800 ); ?>>1週間</option>
-                                </select>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>自動再生成</th>
-                            <td>
-                                <label>
-                                    <input type="checkbox" name="cache[auto_regenerate]" value="1" <?php checked( $settings['cache']['auto_regenerate'], true ); ?> />
-                                    コンテンツ更新時に自動でキャッシュを再生成
-                                </label>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-                
-                <div class="settings-section">
-                    <h3>その他の設定</h3>
-                    
-                    <table class="form-table">
-                        <tr>
-                            <th>robots.txt</th>
-                            <td>
-                                <label>
-                                    <input type="checkbox" name="advanced[add_to_robots]" value="1" <?php checked( $settings['advanced']['add_to_robots'], true ); ?> />
-                                    robots.txtにサイトマップURLを自動追加
-                                </label>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>XSLスタイルシート</th>
-                            <td>
-                                <label>
-                                    <input type="checkbox" name="advanced[enable_xsl]" value="1" <?php checked( $settings['advanced']['enable_xsl'], true ); ?> />
-                                    ブラウザで見やすいXSLスタイルシートを使用
-                                </label>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>最終更新日</th>
-                            <td>
-                                <label>
-                                    <input type="checkbox" name="advanced[include_lastmod]" value="1" <?php checked( $settings['advanced']['include_lastmod'], true ); ?> />
-                                    各URLの最終更新日時を含める
-                                </label>
-                            </td>
-                        </tr>
+                        <?php endif; ?>
                     </table>
                 </div>
                 
@@ -879,8 +546,8 @@ function get_indexed_users_count() {
          <!-- llms.txt設定タブ（修正版） -->
         <div id="tab-llms-settings" class="tab-panel" style="display: none;">
             <div class="settings-section">
-                <h3>🤖 AI/LLMクローラー設定</h3>
-                <p class="description">AI/LLMクローラーに対するアクセス制御を設定します。</p>
+                <h3>AI向けの案内ファイル（llms.txt）</h3>
+                <p class="description">AIに読んでほしい範囲を書いておくファイルです。AIのアクセスを止める働きはありません。断りたいときは robots.txt に書きます（OpenAI や Anthropic などは robots.txt に従うと公表しています）。</p>
                 
                 <form method="post" action="">
                     <?php wp_nonce_field('lw_llms_settings', 'lw_llms_settings_nonce'); ?>
@@ -898,30 +565,22 @@ function get_indexed_users_count() {
                         </tr>
                         
                         <tr>
-                            <th>AIクローリング許可</th>
+                            <th>全体の案内</th>
                             <td>
                                 <label>
                                     <input type="checkbox" id="allow_ai_crawling" name="llms[allow_ai_crawling]" value="1" 
                                         <?php checked($settings['llms']['allow_ai_crawling'] ?? true, true); ?>>
-                                    AI/LLMによるコンテンツのクローリングを許可する
+                                    「読んでよい」と書く（外すと、すべてのAIに「読まないでほしい」と書きます）
                                 </label>
                             </td>
                         </tr>
                         
                         <tr>
-                            <th>許可するAIボット</th>
+                            <th>「読んでよい」と書くAI</th>
                             <td>
                                 <div class="ai-agents-section">
                                     <?php
-                                    $ai_agents = [
-                                        'GPTBot' => 'OpenAI GPT',
-                                        'ChatGPT-User' => 'ChatGPT Web',
-                                        'CCBot' => 'Common Crawl',
-                                        'anthropic-ai' => 'Anthropic AI',
-                                        'Claude-Web' => 'Claude',
-                                        'Bingbot' => 'Microsoft Bing',
-                                        'Googlebot' => 'Google',
-                                    ];
+                                    $ai_agents = LW_Sitemap_Settings::get_ai_agents();
                                     foreach ($ai_agents as $agent => $label) :
                                     ?>
                                     <label style="display: block; margin-bottom: 8px;">
@@ -929,11 +588,12 @@ function get_indexed_users_count() {
                                             name="llms[allowed_agents][<?php echo $agent; ?>]" 
                                             data-agent="<?php echo $agent; ?>"
                                             value="1"
-                                            <?php checked($settings['llms']['allowed_agents'][$agent] ?? false, true); ?>>
+                                            <?php checked( ! empty( $settings['llms']['allowed_agents'][ $agent ] ) ); ?>>
                                         <?php echo $label; ?> (<?php echo $agent; ?>)
                                     </label>
                                     <?php endforeach; ?>
                                     
+                                    <p class="description">外したAIには「読まないでほしい」と書きます。</p>
                                     <div style="margin-top: 10px;">
                                         <a href="#" id="select_all_agents">すべて選択</a> | 
                                         <a href="#" id="deselect_all_agents">すべて解除</a>
@@ -943,22 +603,22 @@ function get_indexed_users_count() {
                         </tr>
                         
                         <tr>
-                            <th>除外するパス</th>
+                            <th>読まないでほしい場所</th>
                             <td>
                                 <textarea id="disallowed_paths" name="llms[disallowed_paths]" rows="5" style="width: 100%;"><?php 
-                                    echo implode("\n", $settings['llms']['disallowed_paths'] ?? ['/wp-admin/', '/wp-includes/']);
+                                    echo esc_textarea( implode( "\n", $settings['llms']['disallowed_paths'] ) );
                                 ?></textarea>
-                                <p class="description">除外するパスを1行に1つずつ入力してください。</p>
+                                <p class="description">パスを1行に1つずつ入力してください。</p>
                             </td>
                         </tr>
                         
                         <tr>
-                            <th>クロール遅延（秒）</th>
+                            <th>アクセスの間隔の希望（秒）</th>
                             <td>
                                 <input type="number" id="crawl_delay" name="llms[crawl_delay]" 
                                     value="<?php echo esc_attr($settings['llms']['crawl_delay'] ?? 1); ?>" 
                                     min="0" max="10" step="1">
-                                <p class="description">クロール間隔を秒単位で指定します（0で無制限）。</p>
+                                <p class="description">0にすると書きません。</p>
                             </td>
                         </tr>
                         
@@ -1023,20 +683,11 @@ function get_indexed_users_count() {
         <!-- ツールタブ（修正版：llms.txt関連を削除） -->
         <div id="tab-tools" class="tab-panel" style="display: none;">
             <div class="tools-section">
-                <h3>🔄 キャッシュ管理</h3>
-                <p>サイトマップのキャッシュをクリアして、最新の情報で再生成します。</p>
+                <h3>除外リストの作り直し</h3>
+                <p>noindex にしたページがサイトマップに残っているときに押してください。</p>
                 <form method="post" action="" style="display: inline-block;">
-                    <?php wp_nonce_field( 'clear_cache', 'cache_nonce' ); ?>
-                    <input type="submit" name="clear_cache" class="button button-secondary" value="キャッシュをクリア" />
-                </form>
-            </div>
-            
-            <div class="tools-section">
-                <h3>📡 手動Ping送信</h3>
-                <p>Google・Bingに手動でサイトマップの更新を通知します。</p>
-                <form method="post" action="" style="display: inline-block;">
-                    <?php wp_nonce_field( 'send_ping', 'ping_nonce' ); ?>
-                    <input type="submit" name="send_ping" class="button button-secondary" value="今すぐPing送信" />
+                    <?php wp_nonce_field( 'rebuild_noindex', 'rebuild_noindex_nonce' ); ?>
+                    <input type="submit" name="rebuild_noindex" class="button button-secondary" value="除外リストを作り直す" />
                 </form>
             </div>
             
@@ -1096,85 +747,6 @@ function get_indexed_users_count() {
                 }
                 echo esc_textarea( $robots_content );
                 ?>
-                </textarea>
-            </div>
-        </div>
-        <!-- ツールタブ -->
-        <div id="tab-tools" class="tab-panel">
-            <div class="tools-section">
-                <h3>🔄 キャッシュ管理</h3>
-                <p>サイトマップのキャッシュをクリアして、最新の情報で再生成します。</p>
-                <form method="post" action="" style="display: inline-block;">
-                    <?php wp_nonce_field( 'clear_cache', 'cache_nonce' ); ?>
-                    <input type="submit" name="clear_cache" class="button button-secondary" value="キャッシュをクリア" />
-                </form>
-            </div>
-            
-            <div class="tools-section">
-                <h3>📡 手動Ping送信</h3>
-                <p>Google・Bingに手動でサイトマップの更新を通知します。</p>
-                <form method="post" action="" style="display: inline-block;">
-                    <?php wp_nonce_field( 'send_ping', 'ping_nonce' ); ?>
-                    <input type="submit" name="send_ping" class="button button-secondary" value="今すぐPing送信" />
-                </form>
-            </div>
-            
-            <div class="tools-section">
-                <h3>📊 サイトマップ統計</h3>
-                <div class="sitemap-info">
-                    <table class="widefat">
-                        <thead>
-                            <tr>
-                                <th>項目</th>
-                                <th>件数</th>
-                                <th>サイトマップURL</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>投稿</td>
-                                <td><?php echo wp_count_posts()->publish; ?></td>
-                                <td><a href="<?php echo home_url('/wp-sitemap-posts-post-1.xml'); ?>" target="_blank">/wp-sitemap-posts-post-1.xml</a></td>
-                            </tr>
-                            <tr>
-                                <td>固定ページ</td>
-                                <td><?php echo wp_count_posts('page')->publish; ?></td>
-                                <td><a href="<?php echo home_url('/wp-sitemap-posts-page-1.xml'); ?>" target="_blank">/wp-sitemap-posts-page-1.xml</a></td>
-                            </tr>
-                            <tr>
-                                <td>カテゴリー</td>
-                                <td><?php echo wp_count_terms('category'); ?></td>
-                                <td><a href="<?php echo home_url('/wp-sitemap-taxonomies-category-1.xml'); ?>" target="_blank">/wp-sitemap-taxonomies-category-1.xml</a></td>
-                            </tr>
-                            <tr>
-                                <td>タグ</td>
-                                <td><?php echo wp_count_terms('post_tag'); ?></td>
-                                <td><a href="<?php echo home_url('/wp-sitemap-taxonomies-post_tag-1.xml'); ?>" target="_blank">/wp-sitemap-taxonomies-post_tag-1.xml</a></td>
-                            </tr>
-                            <tr>
-                                <td>投稿者（インデックス済み）</td>
-                                <td><?php echo get_indexed_users_count(); ?></td>
-                                <td><a href="<?php echo home_url('/wp-sitemap-users-1.xml'); ?>" target="_blank">/wp-sitemap-users-1.xml</a></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            
-            <div class="tools-section">
-                <h3>📝 robots.txt プレビュー</h3>
-                <p>現在のrobots.txtの内容です。サイトマップURLが含まれているか確認してください。</p>
-                <textarea readonly style="width: 100%; height: 200px; font-family: monospace;">
-<?php 
-$robots_content = '';
-$robots_file = ABSPATH . 'robots.txt';
-if ( file_exists( $robots_file ) ) {
-    $robots_content = file_get_contents( $robots_file );
-} else {
-    $robots_content = "User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n\nSitemap: " . home_url('/wp-sitemap.xml');
-}
-echo esc_textarea( $robots_content );
-?>
                 </textarea>
             </div>
         </div>

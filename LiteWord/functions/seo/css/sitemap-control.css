@@ -588,4 +588,23 @@
 .lw-premium-notice .button-primary:hover {
   background: #f5f5f5;
   color: #667eea;
-}/*# sourceMappingURL=sitemap-control.css.map */
+}
+/* 保存のあとの知らせ（ほかの SEO 設定の画面と同じ見た目）。assets/css/admin.css がこの画面の .notice を隠すので専用の部品にする */
+.lw-sitemap-control .lw-seo-saved-notice {
+  margin: 0 0 20px;
+  padding: 10px 14px;
+  background: #ecf7ed;
+  border-left: 4px solid #46b450;
+  border-radius: 8px;
+}
+.lw-sitemap-control .lw-seo-saved-notice.is-warn {
+  background: #fff8e5;
+  border-left-color: #ffb900;
+}
+.lw-sitemap-control .lw-seo-saved-notice p {
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  color: #1e3a5f;
+}
+/*# sourceMappingURL=sitemap-control.css.map */

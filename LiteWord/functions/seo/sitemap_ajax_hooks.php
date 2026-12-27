@@ -1,7 +1,7 @@
 <?php
 /**
  * LiteWord SEO - サイトマップAjax処理とフック
- * Ajax保存処理と自動Ping送信機能
+ * noindex の切り替えと llms.txt の Ajax
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
@@ -50,9 +50,9 @@ add_action( 'wp_ajax_lw_save_noindex', function() {
             
         case 'tag':
             if ( $noindex ) {
-                update_term_meta( $id, 'term_noindex', 'noindex' );
+                update_term_meta( $id, 'lw_tag_noindex', 'noindex' );
             } else {
-                delete_term_meta( $id, 'term_noindex' );
+                delete_term_meta( $id, 'lw_tag_noindex' );
             }
             break;
             
@@ -73,28 +73,12 @@ add_action( 'wp_ajax_lw_save_noindex', function() {
     wp_send_json_success();
 });
 
-// 投稿公開時の自動Ping
-add_action( 'publish_post', function( $post_id ) {
-    $settings = LW_Sitemap_Settings::get_settings();
-    
-    if ( $settings['ping']['ping_on_publish'] ) {
-        LW_Sitemap_Settings::send_ping();
-    }
-    
-    if ( $settings['cache']['auto_regenerate'] ) {
-        LW_Sitemap_Settings::clear_cache();
-    }
-});
-
-
-
-
 // llms.txtプレビュー用Ajax処理
 add_action('wp_ajax_lw_preview_llms_txt', function() {
     lw_sitemap_ajax_guard();
 
-    $settings = $_POST['settings'];
-    $content = LW_Sitemap_Settings::generate_llms_txt_preview($settings);
+    $llms = LW_Sitemap_Settings::normalize_llms( $_POST['settings'] ?? [] );
+    $content = LW_Sitemap_Settings::build_llms_txt( $llms, true );
     
     wp_send_json_success(['content' => $content]);
 });
@@ -103,8 +87,8 @@ add_action('wp_ajax_lw_preview_llms_txt', function() {
 add_action('wp_ajax_lw_generate_llms_txt', function() {
     lw_sitemap_ajax_guard();
 
-    $settings = $_POST['settings'];
-    $result = LW_Sitemap_Settings::generate_llms_txt_from_settings($settings);
+    $llms = LW_Sitemap_Settings::normalize_llms( $_POST['settings'] ?? [] );
+    $result = LW_Sitemap_Settings::write_llms_txt( $llms );
     
     if ($result) {
         $status = sprintf(

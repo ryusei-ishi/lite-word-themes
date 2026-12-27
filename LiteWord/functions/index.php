@@ -177,6 +177,7 @@ if($lw_seo_functions === "on" && LW_EXPANSION_BASE){
     require_once get_template_directory() . '/functions/seo/sitemap_control_functions.php';
     if(defined( 'LW_HAS_SUBSCRIPTION' ) && LW_HAS_SUBSCRIPTION === true){
         require_once get_template_directory() . '/functions/seo/sitemap_settings_class.php';
+        require_once get_template_directory() . '/functions/seo/sitemap_exclude.php';
         
         // Ajax処理はwp_ajax_アクションで自動的に管理画面のみで実行される
         require_once get_template_directory() . '/functions/seo/sitemap_ajax_hooks.php';
